@@ -65,6 +65,23 @@ test('content generates a unique slug when title is duplicated', function () {
         ->toBe('profil-dinas-2');
 });
 
+test('content generates a unique slug when a matching content is soft deleted', function () {
+    $deletedContent = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    $deletedContent->delete();
+
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    expect($content->slug)
+        ->toBe('profil-dinas-2');
+});
+
 test('content preserves slug when title is updated', function () {
     $content = Content::factory()->create([
         'title' => 'Profil Dinas',

@@ -69,3 +69,20 @@ test('menu generates a unique name when manually provided name is duplicated', f
     expect($menu->name)
         ->toBe('profil-2');
 });
+
+test('menu generates a unique name when a matching menu is soft deleted', function () {
+    $deletedMenu = Menu::factory()->create([
+        'label' => 'Tentang Kami',
+        'name' => null,
+    ]);
+
+    $deletedMenu->delete();
+
+    $menu = Menu::factory()->create([
+        'label' => 'Tentang Kami',
+        'name' => null,
+    ]);
+
+    expect($menu->name)
+        ->toBe('tentang-kami-2');
+});

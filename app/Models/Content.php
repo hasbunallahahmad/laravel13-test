@@ -87,7 +87,7 @@ class Content extends Model
         $suffix = 2;
 
         while (
-            static::query()
+            static::withTrashed()
             ->where('slug', $slug)
             ->exists()
         ) {

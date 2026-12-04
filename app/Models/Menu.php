@@ -79,7 +79,7 @@ final class Menu extends Model
         $suffix = 2;
 
         while (
-            static::query()
+            static::withTrashed()
             ->where('name', $name)
             ->exists()
         ) {
