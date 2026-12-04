@@ -30,6 +30,57 @@ test('content automatically generates uuid', function () {
         );
 });
 
+test('content automatically generates slug from title', function () {
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas Arsip dan Perpustakaan',
+        'slug' => null,
+    ]);
+
+    expect($content->slug)
+        ->toBe('profil-dinas-arsip-dan-perpustakaan');
+});
+
+test('content normalizes manually provided slug', function () {
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => 'Tentang Kami',
+    ]);
+
+    expect($content->slug)
+        ->toBe('tentang-kami');
+});
+
+test('content generates a unique slug when title is duplicated', function () {
+    Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    expect($content->slug)
+        ->toBe('profil-dinas-2');
+});
+
+test('content preserves slug when title is updated', function () {
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    $originalSlug = $content->slug;
+
+    $content->update([
+        'title' => 'Profil Dinas Arsip dan Perpustakaan',
+    ]);
+
+    expect($content->fresh()->slug)
+        ->toBe($originalSlug);
+});
+
 test('content uuid is unique', function () {
     $first = Content::factory()->create();
     $second = Content::factory()->create();

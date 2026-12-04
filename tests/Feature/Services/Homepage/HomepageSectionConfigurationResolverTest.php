@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Models\HomepageSection;
 use App\Services\Homepage\HomepageSectionConfigurationResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 
 uses(RefreshDatabase::class);
 
@@ -22,11 +23,34 @@ it('returns all registered sections in the configured order', function () {
     $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
 
     expect(array_column($sections, 'key'))
-        ->toBe(['news', 'hero', 'services', 'agenda', 'publications', 'profile']);
+        ->toBe([
+            'news',
+            'hero',
+            'services',
+            'agenda',
+            'publications',
+            'announcements',
+            'public_information',
+            'profile',
+            'cta',
+        ]);
 });
 
-it('uses registry defaults when a database record does not exist', function () {
+it('uses registry defaults when database records do not exist', function () {
     $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
+
+    expect(array_column($sections, 'key'))
+        ->toBe([
+            'hero',
+            'services',
+            'news',
+            'agenda',
+            'publications',
+            'announcements',
+            'public_information',
+            'profile',
+            'cta',
+        ]);
 
     $hero = collect($sections)->firstWhere('key', 'hero');
 
@@ -37,6 +61,34 @@ it('uses registry defaults when a database record does not exist', function () {
         'config_version' => 1,
         'settings' => [],
     ]);
+
+    $cta = collect($sections)->firstWhere('key', 'cta');
+
+    expect($cta)->toMatchArray([
+        'key' => 'cta',
+        'is_enabled' => true,
+        'sort_order' => 90,
+        'config_version' => 1,
+        'settings' => [],
+    ]);
+});
+
+it('returns all nine registered sections', function () {
+    $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
+
+    expect($sections)->toHaveCount(9)
+        ->and(array_column($sections, 'key'))
+        ->toContain(
+            'hero',
+            'services',
+            'news',
+            'agenda',
+            'publications',
+            'announcements',
+            'public_information',
+            'profile',
+            'cta',
+        );
 });
 
 it('uses database configuration for registered sections', function () {
@@ -70,8 +122,8 @@ it('ignores database records that are not registered', function () {
 
     $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
 
-    expect(array_column($sections, 'key'))
-        ->toHaveCount(6)
+    expect($sections)->toHaveCount(9)
+        ->and(array_column($sections, 'key'))
         ->not->toContain('unknown-section');
 });
 
@@ -107,7 +159,10 @@ it('uses registry order as a deterministic tie breaker', function () {
         ->pluck('key')
         ->all();
 
-    expect($keys)->toBe(['hero', 'news']);
+    expect($keys)->toBe([
+        'hero',
+        'news',
+    ]);
 });
 
 it('returns settings as an array', function () {
@@ -124,7 +179,6 @@ it('returns settings as an array', function () {
         ->and($news['settings'])->toBe([]);
 });
 
-
 it('falls back to registry defaults when database settings are invalid', function () {
     HomepageSection::query()->forceCreate([
         'key' => 'news',
@@ -137,9 +191,7 @@ it('falls back to registry defaults when database settings are invalid', functio
         ],
     ]);
 
-    $sections = app(
-        HomepageSectionConfigurationResolver::class,
-    )->resolve();
+    $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
 
     $news = collect($sections)->firstWhere('key', 'news');
 
@@ -152,7 +204,6 @@ it('falls back to registry defaults when database settings are invalid', functio
     ]);
 });
 
-
 it('logs a warning when database settings are invalid', function () {
     HomepageSection::query()->forceCreate([
         'key' => 'news',
@@ -164,7 +215,7 @@ it('logs a warning when database settings are invalid', function () {
         ],
     ]);
 
-    \Illuminate\Support\Facades\Log::shouldReceive('warning')
+    Log::shouldReceive('warning')
         ->once()
         ->with(
             'Invalid homepage section settings; registry defaults applied.',
@@ -174,7 +225,5 @@ it('logs a warning when database settings are invalid', function () {
             ],
         );
 
-    app(
-        \App\Services\Homepage\HomepageSectionConfigurationResolver::class,
-    )->resolve();
+    app(HomepageSectionConfigurationResolver::class)->resolve();
 });

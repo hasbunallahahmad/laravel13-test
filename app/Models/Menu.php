@@ -31,8 +31,15 @@ final class Menu extends Model
 
     protected static function booted(): void
     {
+        // static::creating(function (Menu $menu): void {
+        //     $menu->uuid ??= (string) Str::uuid();
+        // });
         static::creating(function (Menu $menu): void {
             $menu->uuid ??= (string) Str::uuid();
+
+            $menu->name = self::resolveUniqueName(
+                $menu->name ?: $menu->label,
+            );
         });
     }
 
@@ -58,5 +65,28 @@ final class Menu extends Model
     {
         return $this->hasMany(self::class, 'parent_id')
             ->orderBy('sort_order');
+    }
+
+    private static function resolveUniqueName(string $value): string
+    {
+        $baseName = Str::slug($value);
+
+        if ($baseName === '') {
+            $baseName = 'menu';
+        }
+
+        $name = $baseName;
+        $suffix = 2;
+
+        while (
+            static::query()
+            ->where('name', $name)
+            ->exists()
+        ) {
+            $name = $baseName . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $name;
     }
 }

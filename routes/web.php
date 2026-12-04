@@ -31,6 +31,13 @@ Route::get('/pengumuman/{slug}', [PublicContentController::class, 'announcement'
     ->name('public.announcement.show');
 Route::get('/artikel/{slug}', [PublicContentController::class, 'article'])
     ->name('public.article.show');
+Route::get('/publikasi/{slug}', [PublicContentController::class, 'publication'])
+    ->name('public.publication.show');
+
+
+Route::get('/halaman/{slug}', [PublicContentController::class, 'page'])
+    ->name('public.page.show');
+
 /*
 |--------------------------------------------------------------------------
 | User Dashboard
@@ -317,4 +324,4 @@ Route::middleware(['auth'])
 |--------------------------------------------------------------------------
 */
 
-require __DIR__.'/settings.php';
+require __DIR__ . '/settings.php';

@@ -45,14 +45,23 @@ class Content extends Model
 
     protected static function booted(): void
     {
+        // static::creating(function (Content $content): void {
+        //     if (empty($content->uuid)) {
+        //         $content->uuid = (string) Str::uuid();
+        //     }
+
+        //     if (! empty($content->slug)) {
+        //         $content->slug = Str::slug($content->slug);
+        //     }
+        // });
         static::creating(function (Content $content): void {
             if (empty($content->uuid)) {
                 $content->uuid = (string) Str::uuid();
             }
 
-            if (! empty($content->slug)) {
-                $content->slug = Str::slug($content->slug);
-            }
+            $content->slug = self::resolveUniqueSlug(
+                $content->slug ?: $content->title,
+            );
         });
 
         static::updating(function (Content $content): void {
@@ -64,6 +73,29 @@ class Content extends Model
                 $content->slug = Str::slug($content->slug);
             }
         });
+    }
+
+    private static function resolveUniqueSlug(string $value): string
+    {
+        $baseSlug = Str::slug($value);
+
+        if ($baseSlug === '') {
+            $baseSlug = 'content';
+        }
+
+        $slug = $baseSlug;
+        $suffix = 2;
+
+        while (
+            static::query()
+            ->where('slug', $slug)
+            ->exists()
+        ) {
+            $slug = $baseSlug . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     public function getRouteKeyName(): string

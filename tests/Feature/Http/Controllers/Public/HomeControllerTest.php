@@ -7,6 +7,7 @@ use App\Enums\ContentType;
 use App\Models\Content;
 use App\Models\Menu;
 use App\Models\Setting;
+use App\Models\HomepageSection;
 
 it('displays the public homepage', function (): void {
     $this->get(route('home'))
@@ -522,4 +523,280 @@ it('escapes HTML in homepage hero title and subtitle', function (): void {
         ->assertSee('&lt;img src=x onerror=alert(&quot;xss-subtitle&quot;)&gt;', false)
         ->assertDontSee('<script>alert("xss-title")</script>', false)
         ->assertDontSee('<img src=x onerror=alert("xss-subtitle")>', false);
+});
+
+it('does not query or render news when the news section is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'news',
+        'is_enabled' => false,
+        'sort_order' => 30,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::NEWS,
+        'title' => 'Berita Section Disabled',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Berita Section Disabled');
+});
+
+it('does not render agenda when the agenda section is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'agenda',
+        'is_enabled' => false,
+        'sort_order' => 40,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::EVENT,
+        'title' => 'Agenda Section Disabled',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Agenda Section Disabled');
+});
+
+it('does not load homepage CTA when the cta section is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'cta',
+        'is_enabled' => false,
+        'sort_order' => 90,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk();
+});
+
+it('passes resolved homepage sections to the public homepage view', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'news',
+        'is_enabled' => false,
+        'sort_order' => 5,
+    ]);
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertViewHas('sections', function (array $sections): bool {
+            $news = collect($sections)->firstWhere('key', 'news');
+
+            return $news !== null
+                && $news['is_enabled'] === false
+                && $news['sort_order'] === 5;
+        });
+});
+
+it('does not render the news section when news is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'news',
+        'is_enabled' => false,
+        'sort_order' => 30,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::NEWS,
+        'title' => 'Berita yang Seharusnya Tidak Muncul',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertDontSee('Berita yang Seharusnya Tidak Muncul')
+        ->assertDontSee('Berita Terbaru');
+});
+
+it('renders announcement content from published announcements', function (): void {
+    Content::factory()->create([
+        'type' => ContentType::ANNOUNCEMENT,
+        'title' => 'Pengumuman Resmi Terbaru',
+        'excerpt' => 'Isi pengumuman resmi.',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Pengumuman Resmi Terbaru')
+        ->assertSee('Isi pengumuman resmi.');
+});
+
+it('does not render announcements when the announcements section is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'announcements',
+        'is_enabled' => false,
+        'sort_order' => 60,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::ANNOUNCEMENT,
+        'title' => 'Pengumuman yang Tidak Boleh Muncul',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Pengumuman yang Tidak Boleh Muncul')
+        ->assertDontSee('Pengumuman');
+});
+
+
+it('passes only published publications to the homepage view', function (): void {
+    $publishedPublication = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi yang Diterbitkan',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Draft',
+        'status' => ContentStatus::DRAFT,
+        'published_at' => null,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Terjadwal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->addDay(),
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::ARTICLE,
+        'title' => 'Artikel Bukan Publikasi',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertViewHas('publications', function ($publications) use ($publishedPublication): bool {
+            return $publications->contains('id', $publishedPublication->id)
+                && $publications->count() === 1;
+        });
+});
+
+it('passes only the six most recent published publications to the homepage view', function (): void {
+    for ($i = 1; $i <= 7; $i++) {
+        Content::factory()->create([
+            'type' => ContentType::PUBLICATION,
+            'title' => "Publikasi Batas {$i}",
+            'status' => ContentStatus::PUBLISHED,
+            'published_at' => now()->subDays($i),
+        ]);
+    }
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertViewHas('publications', function ($publications): bool {
+            return $publications->count() === 6
+                && $publications->contains('title', 'Publikasi Batas 1')
+                && $publications->contains('title', 'Publikasi Batas 6')
+                && ! $publications->contains('title', 'Publikasi Batas 7');
+        });
+});
+
+it('passes dated published publications before publications without a publication date', function (): void {
+    Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Tanpa Tanggal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => null,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Dengan Tanggal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertViewHas('publications', function ($publications): bool {
+            return $publications->first()?->title === 'Publikasi Dengan Tanggal'
+                && $publications->last()?->title === 'Publikasi Tanpa Tanggal';
+        });
+});
+
+it('does not load publications when the publications section is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'publications',
+        'is_enabled' => false,
+        'sort_order' => 50,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Section Disabled',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertViewHas('publications', fn($publications): bool => $publications->isEmpty());
+});
+
+
+it('renders published publications on the homepage with detail links', function (): void {
+    $publication = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Laporan Kinerja Perpustakaan',
+        'slug' => 'laporan-kinerja-perpustakaan',
+        'excerpt' => 'Laporan kinerja tahunan.',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Publikasi')
+        ->assertSee($publication->title)
+        ->assertSee($publication->excerpt)
+        ->assertSee(
+            route('public.publication.show', ['slug' => $publication->slug]),
+            false,
+        );
+});
+
+it('does not render the publications section when it is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'publications',
+        'is_enabled' => false,
+        'sort_order' => 50,
+    ]);
+
+    Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Tidak Boleh Tampil',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subDay(),
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Publikasi Tidak Boleh Tampil')
+        ->assertDontSee('Koleksi dokumen');
 });

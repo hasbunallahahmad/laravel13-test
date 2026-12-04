@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services\Homepage;
 
 final class HomepageSectionRegistry
 {
     /**
-     * Daftar section homepage yang diizinkan oleh aplikasi.
+     * Daftar seluruh section homepage yang didukung aplikasi.
      *
-     * Urutan menggunakan kelipatan 10 agar penambahan section
-     * di antara section yang sudah ada tetap memungkinkan.
+     * Urutan menggunakan kelipatan 10 agar section baru
+     * dapat disisipkan tanpa mengubah seluruh urutan.
      *
      * @var array<string, array{
      *     key: string,
@@ -54,17 +56,38 @@ final class HomepageSectionRegistry
             'config_version' => 1,
             'default_settings' => [],
         ],
-        'profile' => [
-            'key' => 'profile',
+        'announcements' => [
+            'key' => 'announcements',
             'default_enabled' => true,
             'default_sort_order' => 60,
+            'config_version' => 1,
+            'default_settings' => [],
+        ],
+        'public_information' => [
+            'key' => 'public_information',
+            'default_enabled' => true,
+            'default_sort_order' => 70,
+            'config_version' => 1,
+            'default_settings' => [],
+        ],
+        'profile' => [
+            'key' => 'profile',
+            'default_enabled' => false,
+            'default_sort_order' => 80,
+            'config_version' => 1,
+            'default_settings' => [],
+        ],
+        'cta' => [
+            'key' => 'cta',
+            'default_enabled' => true,
+            'default_sort_order' => 90,
             'config_version' => 1,
             'default_settings' => [],
         ],
     ];
 
     /**
-     * Mengambil seluruh definisi section yang didukung.
+     * Mengambil seluruh definisi section.
      *
      * @return array<string, array{
      *     key: string,
@@ -96,7 +119,7 @@ final class HomepageSectionRegistry
     }
 
     /**
-     * Memeriksa apakah key merupakan section yang didukung.
+     * Memeriksa apakah section didukung aplikasi.
      */
     public function has(string $key): bool
     {

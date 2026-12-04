@@ -1729,6 +1729,10 @@ select:focus[data-flux-control] {
     background: #f4f4f5;
 }
 
+.public-announcements-section {
+    background: #f4f4f5;
+}
+
 .public-information-grid {
     display: grid;
 
@@ -2217,4 +2221,12 @@ select:focus[data-flux-control] {
     .public-cta-description {
         font-size: 0.875rem;
     }
+}
+
+/* =========================================================
+   ANNOUNCEMENTS
+   ========================================================= */
+
+.public-announcements-section {
+    background: #f4f4f5;
 }

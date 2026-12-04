@@ -215,6 +215,71 @@ test('public article page displays published article by slug', function () {
 });
 
 
+test('public publication page displays published publication by slug', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Laporan Tahunan',
+        'slug' => 'publikasi-laporan-tahunan',
+        'excerpt' => 'Laporan tahunan perpustakaan.',
+        'body' => '<p>Isi publikasi laporan tahunan.</p>',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $response = $this->get('/publikasi/' . $content->slug);
+
+    $response
+        ->assertOk()
+        ->assertSee('Publikasi Laporan Tahunan')
+        ->assertSee('Laporan tahunan perpustakaan.')
+        ->assertSee('Isi publikasi laporan tahunan.');
+});
+
+test('public publication page returns not found for draft publication', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Draft',
+        'slug' => 'publikasi-draft',
+        'status' => ContentStatus::DRAFT,
+        'published_at' => null,
+    ]);
+
+    $this->get('/publikasi/' . $content->slug)
+        ->assertNotFound();
+});
+
+test('public publication page returns not found for future publication', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Terjadwal',
+        'slug' => 'publikasi-terjadwal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->addDay(),
+    ]);
+
+    $this->get('/publikasi/' . $content->slug)
+        ->assertNotFound();
+});
+
+test('public publication page returns not found when slug belongs to another content type', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::ARTICLE,
+        'title' => 'Artikel Bukan Publikasi',
+        'slug' => 'artikel-bukan-publikasi',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $this->get('/publikasi/' . $content->slug)
+        ->assertNotFound();
+});
+
+test('public publication page returns not found for unknown slug', function () {
+    $this->get('/publikasi/slug-publikasi-tidak-ada')
+        ->assertNotFound();
+});
+
+
 test('public content page uses the shared public site shell', function () {
     $content = Content::factory()->create([
         'type' => ContentType::NEWS,
@@ -308,4 +373,68 @@ test('public content page uses a safe fallback description when excerpt is empty
             '<meta property="og:description" content="Website resmi Dinas Arsip dan Perpustakaan Kota Semarang.">',
             false,
         );
+});
+
+test('public page displays published page by slug', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PAGE,
+        'title' => 'Profil Dinas',
+        'slug' => 'profil',
+        'excerpt' => 'Profil Dinas Arsip dan Perpustakaan Kota Semarang.',
+        'body' => '<p>Informasi profil lengkap instansi.</p>',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $response = $this->get('/halaman/' . $content->slug);
+
+    $response
+        ->assertOk()
+        ->assertSee('Profil Dinas')
+        ->assertSee('Profil Dinas Arsip dan Perpustakaan Kota Semarang.')
+        ->assertSee('Informasi profil lengkap instansi.');
+});
+
+test('public page returns not found for draft page', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PAGE,
+        'title' => 'Profil Draft',
+        'slug' => 'profil-draft',
+        'status' => ContentStatus::DRAFT,
+        'published_at' => null,
+    ]);
+
+    $this->get('/halaman/' . $content->slug)
+        ->assertNotFound();
+});
+
+test('public page returns not found for future page', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PAGE,
+        'title' => 'Profil Terjadwal',
+        'slug' => 'profil-terjadwal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->addDay(),
+    ]);
+
+    $this->get('/halaman/' . $content->slug)
+        ->assertNotFound();
+});
+
+test('public page returns not found when slug belongs to another content type', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::ARTICLE,
+        'title' => 'Artikel Bukan Halaman',
+        'slug' => 'artikel-bukan-halaman',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $this->get('/halaman/' . $content->slug)
+        ->assertNotFound();
+});
+
+test('public page returns not found for unknown slug', function () {
+    $this->get('/halaman/slug-halaman-tidak-ada')
+        ->assertNotFound();
 });
