@@ -23,6 +23,7 @@ use Illuminate\Support\Str;
     'icon',
     'sort_order',
     'is_active',
+    'location',
 ])]
 final class Menu extends Model
 {
@@ -31,9 +32,6 @@ final class Menu extends Model
 
     protected static function booted(): void
     {
-        // static::creating(function (Menu $menu): void {
-        //     $menu->uuid ??= (string) Str::uuid();
-        // });
         static::creating(function (Menu $menu): void {
             $menu->uuid ??= (string) Str::uuid();
 

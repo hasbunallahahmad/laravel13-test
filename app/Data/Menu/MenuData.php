@@ -17,5 +17,6 @@ final readonly class MenuData
         public int $sortOrder = 0,
         public bool $isActive = true,
         public ?int $parentId = null,
+        public string $location = 'header',
     ) {}
 }

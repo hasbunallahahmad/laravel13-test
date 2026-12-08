@@ -35,7 +35,7 @@
     {{-- =====================================================
          TOP BAR
          ===================================================== --}}
-    <div class="public-topbar">
+    {{-- <div class="public-topbar">
         <div class="public-container public-topbar-inner">
 
             <div class="public-government">
@@ -61,7 +61,7 @@
             </div>
 
         </div>
-    </div>
+    </div> --}}
 
 
     {{-- =====================================================
@@ -74,8 +74,7 @@
             {{-- Brand --}}
             <a href="{{ url('/') }}" class="public-brand" aria-label="Beranda Dinas Arsip dan Perpustakaan Kota Semarang">
 
-                <div class="public-brand-logo" aria-hidden="true">
-                </div>
+                <img src="{{ asset('images/brand/logo-pemkot-semarang.png') }}" alt="Lambang Pemerintah Kota Semarang" class="public-brand-logo" width="56" height="56">
 
                 <div class="public-brand-text">
                     <span class="public-brand-government">
@@ -123,11 +122,9 @@
 
 
                             <div class="public-dropdown">
-
                                 @foreach ($menu->children as $child)
                                     @if ($child->public_url !== null)
-                                        <a href="{{ $child->public_url }}" <a href="{{ $child->public_url }}" @if ($child->target === '_blank') target="_blank" rel="noopener noreferrer" @endif
-                                            class="public-dropdown-link">
+                                        <a href="{{ $child->public_url }}" @if ($child->target === '_blank') target="_blank" rel="noopener noreferrer" @endif class="public-dropdown-link">
                                             {{ $child->label }}
                                         </a>
                                     @else
@@ -136,7 +133,6 @@
                                         </span>
                                     @endif
                                 @endforeach
-
                             </div>
 
                         </div>

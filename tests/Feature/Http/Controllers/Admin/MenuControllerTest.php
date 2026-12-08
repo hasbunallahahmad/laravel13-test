@@ -306,7 +306,7 @@ test('admin menu index displays parent menu relationship', function () {
         ->assertOk();
 
     $response->assertSee(
-        'data-parent-id="'.$parent->id.'"',
+        'data-parent-id="' . $parent->id . '"',
         false,
     );
 
@@ -474,6 +474,8 @@ test('admin menu store requires menu create permission', function () {
             'label' => 'Layanan',
             'type' => 'url',
             'url' => '/layanan',
+            'target' => '_self',
+            'is_active' => true,
         ]);
 
     $response->assertForbidden();
@@ -624,6 +626,8 @@ test('admin menu update updates a menu', function () {
         'label' => 'Layanan',
         'type' => 'url',
         'url' => '/layanan',
+        'target' => '_self',
+        'is_active' => true,
     ]);
 
     $response = $this->actingAs($user)
@@ -2721,7 +2725,7 @@ test('admin menu create page contains menu store form', function () {
 
     $response->assertOk()
         ->assertSee(
-            '<form action="'.route('admin.menus.store').'" method="POST" data-menu-form>',
+            '<form action="' . route('admin.menus.store') . '" method="POST" data-menu-form>',
             false,
         )
         ->assertSee(
@@ -2738,7 +2742,7 @@ test('admin menu create page contains save button', function () {
 
     $response->assertOk()
         ->assertSee(
-            '<form action="'.route('admin.menus.store').'" method="POST" data-menu-form>',
+            '<form action="' . route('admin.menus.store') . '" method="POST" data-menu-form>',
             false,
         )
         ->assertSee(
@@ -2756,7 +2760,7 @@ test('admin menu create page places save button inside menu store form', functio
 
     $response->assertOk()
         ->assertSee(
-            '<form action="'.route('admin.menus.store').'" method="POST" data-menu-form>',
+            '<form action="' . route('admin.menus.store') . '" method="POST" data-menu-form>',
             false,
         )
         ->assertSee(
@@ -2936,7 +2940,7 @@ test('admin menu create page preserves old parent selection after validation fai
 
     $response->assertOk()
         ->assertSee(
-            '<option value="'.$parentMenu->id.'" selected',
+            '<option value="' . $parentMenu->id . '" selected',
             false,
         )
         ->assertSee(
@@ -3018,7 +3022,7 @@ it('admin menu edit page contains menu update form', function () {
         ->assertOk()
         ->assertSee('<form', false)
         ->assertSee(
-            'action="'.route('admin.menus.update', $menu).'"',
+            'action="' . route('admin.menus.update', $menu) . '"',
             false
         )
         ->assertSee('method="POST"', false)
@@ -3193,7 +3197,7 @@ it('admin menu edit page displays the existing parent menu', function () {
         ->assertOk()
         ->assertSee('Parent Menu')
         ->assertSee(
-            '<option value="'.$parent->id.'" selected',
+            '<option value="' . $parent->id . '" selected',
             false
         );
 });
@@ -3265,7 +3269,7 @@ it('admin menu edit page does not allow the menu itself as parent', function () 
     $response
         ->assertOk()
         ->assertDontSee(
-            '<option value="'.$menu->id.'"',
+            '<option value="' . $menu->id . '"',
             false
         );
 });
@@ -3354,7 +3358,7 @@ test('admin menu index provides delete action for each menu', function () {
 
     $response->assertOk()
         ->assertSee(
-            'action="'.route('admin.menus.destroy', $menu).'"',
+            'action="' . route('admin.menus.destroy', $menu) . '"',
             false
         );
 });
@@ -3441,7 +3445,7 @@ test('admin menu trash provides restore action for trashed menu', function () {
 
     $response->assertOk()
         ->assertSee(
-            'action="'.route('admin.menus.restore', $menu).'"',
+            'action="' . route('admin.menus.restore', $menu) . '"',
             false
         );
 });
@@ -3463,7 +3467,7 @@ test('admin menu trash hides restore action without restore permission', functio
 
     $response->assertOk()
         ->assertDontSee(
-            'action="'.route('admin.menus.restore', $menu).'"',
+            'action="' . route('admin.menus.restore', $menu) . '"',
             false
         );
 });

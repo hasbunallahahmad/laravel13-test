@@ -51,13 +51,13 @@ final class HomepageSectionRegistry
         ],
         'publications' => [
             'key' => 'publications',
-            'default_enabled' => true,
+            'default_enabled' => false,
             'default_sort_order' => 50,
             'config_version' => 1,
             'default_settings' => [],
         ],
-        'announcements' => [
-            'key' => 'announcements',
+        'external_services' => [
+            'key' => 'external_services',
             'default_enabled' => true,
             'default_sort_order' => 60,
             'config_version' => 1,
@@ -65,7 +65,7 @@ final class HomepageSectionRegistry
         ],
         'public_information' => [
             'key' => 'public_information',
-            'default_enabled' => true,
+            'default_enabled' => false,
             'default_sort_order' => 70,
             'config_version' => 1,
             'default_settings' => [],
@@ -79,7 +79,7 @@ final class HomepageSectionRegistry
         ],
         'cta' => [
             'key' => 'cta',
-            'default_enabled' => true,
+            'default_enabled' => false,
             'default_sort_order' => 90,
             'config_version' => 1,
             'default_settings' => [],

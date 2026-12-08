@@ -5,15 +5,27 @@ declare(strict_types=1);
 use App\Http\Requests\Admin\Menu\StoreMenuRequest;
 use Illuminate\Support\Facades\Validator;
 
+
+
 function validateMenu(array $data): \Illuminate\Contracts\Validation\Validator
 {
-    $request = new StoreMenuRequest();
+    $data = array_merge([
+        'location' => 'header',
+    ], $data);
+
+    $request = StoreMenuRequest::create(
+        '/admin/menus',
+        'POST',
+        $data,
+    );
 
     return Validator::make(
         $data,
         $request->rules(),
     );
 }
+
+
 
 test('menu request accepts a valid url menu', function () {
     $validator = validateMenu([
@@ -114,6 +126,7 @@ test('menu request accepts an existing parent', function () {
         'target' => '_self',
         'sort_order' => 0,
         'is_active' => true,
+        'location' => 'header',
     ]);
 
     $validator = validateMenu([
@@ -146,6 +159,7 @@ test('menu request converts validated data to menu data', function () {
             'sort_order' => 10,
             'is_active' => false,
             'parent_id' => null,
+            'location' => 'header',
         ],
     );
 

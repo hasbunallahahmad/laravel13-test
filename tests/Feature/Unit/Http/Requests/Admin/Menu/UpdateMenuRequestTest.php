@@ -6,8 +6,14 @@ use App\Http\Requests\Admin\Menu\UpdateMenuRequest;
 use App\Models\Menu;
 use Illuminate\Support\Facades\Validator;
 
+
+
 function validateMenuUpdate(Menu $menu, array $data): \Illuminate\Contracts\Validation\Validator
 {
+    $data = array_merge([
+        'location' => 'header',
+    ], $data);
+
     $request = UpdateMenuRequest::create(
         '/admin/menus/' . $menu->uuid,
         'PATCH',
@@ -35,6 +41,8 @@ function validateMenuUpdate(Menu $menu, array $data): \Illuminate\Contracts\Vali
         $request->rules(),
     );
 }
+
+
 
 test('update menu request class exists', function () {
     expect(class_exists(UpdateMenuRequest::class))->toBeTrue();
@@ -346,6 +354,7 @@ test('route menu cannot contain url when updated', function () {
     expect($validator->fails())->toBeTrue();
 });
 
+
 test('update menu request converts validated data to menu data', function () {
     $menu = Menu::query()->create([
         'name' => 'main-menu',
@@ -355,6 +364,7 @@ test('update menu request converts validated data to menu data', function () {
         'target' => '_self',
         'sort_order' => 0,
         'is_active' => true,
+        'location' => 'header',
     ]);
 
     $data = [
@@ -368,6 +378,7 @@ test('update menu request converts validated data to menu data', function () {
         'sort_order' => 10,
         'is_active' => false,
         'parent_id' => null,
+        'location' => 'header',
     ];
 
     $validator = validateMenuUpdate($menu, $data);
@@ -396,8 +407,6 @@ test('update menu request converts validated data to menu data', function () {
         }
     );
 
-    $request->merge($data);
-
     $request->setValidator(
         Validator::make(
             $data,
@@ -417,5 +426,6 @@ test('update menu request converts validated data to menu data', function () {
         ->and($menuData->icon)->toBe('home')
         ->and($menuData->sortOrder)->toBe(10)
         ->and($menuData->isActive)->toBeFalse()
-        ->and($menuData->parentId)->toBeNull();
+        ->and($menuData->parentId)->toBeNull()
+        ->and($menuData->location)->toBe('header');
 });

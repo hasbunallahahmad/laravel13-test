@@ -15,21 +15,29 @@ final class PublicMenuService
     ) {}
 
     /**
-     * Get active public menus and prepare safe destination URLs.
+     * Mengambil menu publik berdasarkan lokasi.
      *
      * @return Collection<int, Menu>
      */
-    public function getMenus(): Collection
+    public function getMenus(string $location = 'header'): Collection
     {
+        if (! in_array($location, ['header', 'footer'], true)) {
+            return new Collection();
+        }
+
         $menus = Menu::query()
+            ->where('location', $location)
             ->where('is_active', true)
             ->whereNull('parent_id')
             ->with([
                 'children' => fn($query) => $query
+                    ->where('location', $location)
                     ->where('is_active', true)
-                    ->orderBy('sort_order'),
+                    ->orderBy('sort_order')
+                    ->orderBy('id'),
             ])
             ->orderBy('sort_order')
+            ->orderBy('id')
             ->get();
 
         return $menus->map(function (Menu $menu): Menu {
@@ -52,7 +60,6 @@ final class PublicMenuService
     private function resolveMenuUrl(Menu $menu): ?string
     {
         if ($menu->type === 'route') {
-            // Saat ini, hanya route home yang diizinkan.
             if (
                 $menu->route_name !== 'home'
                 || ! Route::has('home')

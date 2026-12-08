@@ -13,7 +13,10 @@ final class MenuService
 {
     public function create(MenuData $data): Menu
     {
-        $this->validateParentId($data->parentId);
+        $this->validateParentId(
+            $data->parentId,
+            $data->location,
+        );
 
         return Menu::query()->create(
             $this->toAttributes($data),
@@ -22,7 +25,22 @@ final class MenuService
 
     public function update(Menu $menu, MenuData $data): Menu
     {
-        $this->validateParentRelationship($menu, $data->parentId);
+        if (
+            $menu->location !== $data->location
+            && Menu::query()
+            ->whereIn('id', $this->getDescendantIds($menu))
+            ->exists()
+        ) {
+            throw new DomainException(
+                'Lokasi menu tidak dapat diubah selama masih memiliki submenu. Pindahkan atau hapus hubungan submenu terlebih dahulu.',
+            );
+        }
+
+        $this->validateParentRelationship(
+            $menu,
+            $data->parentId,
+            $data->location,
+        );
 
         $menu->update(
             $this->toAttributes($data),
@@ -50,8 +68,6 @@ final class MenuService
     }
 
     /**
-     * Return the IDs of all descendants of the given menu.
-     *
      * @return list<int>
      */
     public function getDescendantIds(Menu $menu): array
@@ -86,6 +102,7 @@ final class MenuService
     private function validateParentRelationship(
         Menu $menu,
         ?int $parentId,
+        string $location,
     ): void {
         if ($parentId === null) {
             return;
@@ -102,7 +119,7 @@ final class MenuService
 
             if (isset($visited[$parentId])) {
                 throw new DomainException(
-                    'Circular menu hierarchy detected.',
+                    'Ditemukan struktur hierarki menu yang melingkar.',
                 );
             }
 
@@ -116,23 +133,35 @@ final class MenuService
                 );
             }
 
+            if ($parent->location !== $location) {
+                throw new DomainException(
+                    'Menu induk dan submenu harus berada pada lokasi navigasi yang sama.',
+                );
+            }
+
             $parentId = $parent->parent_id;
         }
     }
 
-    private function validateParentId(?int $parentId): void
-    {
+    private function validateParentId(
+        ?int $parentId,
+        string $location,
+    ): void {
         if ($parentId === null) {
             return;
         }
 
-        $parentExists = Menu::query()
-            ->whereKey($parentId)
-            ->exists();
+        $parent = Menu::query()->find($parentId);
 
-        if (! $parentExists) {
+        if ($parent === null) {
             throw new DomainException(
                 'The selected parent menu does not exist or has been deleted.',
+            );
+        }
+
+        if ($parent->location !== $location) {
+            throw new DomainException(
+                'Menu induk dan submenu harus berada pada lokasi navigasi yang sama.',
             );
         }
     }
@@ -153,6 +182,7 @@ final class MenuService
             'icon' => $data->icon,
             'sort_order' => $data->sortOrder,
             'is_active' => $data->isActive,
+            'location' => $data->location,
         ];
     }
 }
