@@ -33,7 +33,7 @@ final class MediaStorageService
 
         $fileName = $this->generateFileName($extension);
 
-        $directory = 'media/' . now()->format('Y/m');
+        $directory = 'media/'.now()->format('Y/m');
 
         $stored = Storage::disk(self::DISK)->putFileAs(
             $directory,
@@ -60,7 +60,7 @@ final class MediaStorageService
 
     private function generateFileName(string $extension): string
     {
-        return Str::uuid() . '.' . $extension;
+        return Str::uuid().'.'.$extension;
     }
 
     /**
@@ -77,7 +77,7 @@ final class MediaStorageService
             $fileName,
         );
 
-        $filePath = $normalizedPath . '/' . $fileName;
+        $filePath = $normalizedPath.'/'.$fileName;
 
         return Storage::disk(self::DISK)->delete($filePath);
     }
@@ -105,11 +105,11 @@ final class MediaStorageService
         );
 
         $allowedPaths = [
-            $normalizedPath . '/'
-                . $filenameWithoutExtension . '.webp',
+            $normalizedPath.'/'
+                .$filenameWithoutExtension.'.webp',
 
-            $normalizedPath . '/'
-                . $filenameWithoutExtension . '-thumb.webp',
+            $normalizedPath.'/'
+                .$filenameWithoutExtension.'-thumb.webp',
         ];
 
         $normalizedVariantPath = trim($variantPath, '/');

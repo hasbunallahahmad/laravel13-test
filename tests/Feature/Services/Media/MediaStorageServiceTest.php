@@ -33,8 +33,8 @@ test('it stores uploaded media using a generated filename', function () {
 
     Storage::disk('public')->assertExists(
         $stored['path']
-            . '/'
-            . $stored['file_name'],
+            .'/'
+            .$stored['file_name'],
     );
 });
 
@@ -49,7 +49,7 @@ test('it stores media in year and month directories', function () {
 
     expect($stored['path'])
         ->toBe(
-            'media/' . now()->format('Y/m'),
+            'media/'.now()->format('Y/m'),
         );
 });
 
@@ -72,8 +72,8 @@ test('it can delete stored media', function () {
 
     Storage::disk('public')->assertMissing(
         $stored['path']
-            . '/'
-            . $stored['file_name'],
+            .'/'
+            .$stored['file_name'],
     );
 });
 
@@ -95,7 +95,7 @@ test('it throws when uploaded media cannot be stored', function () {
         });
 
     expect(
-        fn() => app(MediaStorageService::class)->store($file),
+        fn () => app(MediaStorageService::class)->store($file),
     )->toThrow(RuntimeException::class);
 });
 
@@ -106,7 +106,7 @@ test('it rejects paths outside the media directory', function () {
     );
 
     expect(
-        fn() => app(MediaStorageService::class)->delete(
+        fn () => app(MediaStorageService::class)->delete(
             'public',
             '../',
             'important.txt',

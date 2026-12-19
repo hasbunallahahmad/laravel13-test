@@ -1,8 +1,13 @@
 <?php
 
+use App\Data\Media\MediaUploadData;
+use App\Models\Media;
 use App\Services\Media\ImageProcessingService;
+use App\Services\Media\MediaService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\ImageManager;
 use Mockery;
 
 beforeEach(function () {
@@ -10,7 +15,6 @@ beforeEach(function () {
 
     $this->service = app(ImageProcessingService::class);
 });
-
 
 it('cleans up the original asset when webp processing fails', function () {
     $file = UploadedFile::fake()->image(
@@ -58,7 +62,7 @@ it('cleans up the original asset when webp processing fails', function () {
         ->with('public')
         ->andReturn($diskMock);
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'failed-webp',
@@ -70,7 +74,6 @@ it('cleans up the original asset when webp processing fails', function () {
 
     $disk->assertMissing('media/test/failed-webp.jpg');
 });
-
 
 it('converts a jpeg image to webp while preserving the original', function () {
     $file = UploadedFile::fake()->image(
@@ -212,12 +215,37 @@ it('rejects images that exceed the maximum source dimensions', function () {
         5000,
     );
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'too-large',
     ))
         ->toThrow(InvalidArgumentException::class);
+});
+
+it('rejects oversized image dimensions before decoding the image', function () {
+    $file = UploadedFile::fake()->image(
+        'oversized.jpg',
+        5000,
+        5000,
+    );
+
+    $manager = Mockery::mock(
+        ImageManager::class,
+    );
+
+    $manager->shouldNotReceive('decodeSplFileInfo');
+
+    $service = new ImageProcessingService($manager);
+
+    expect(fn () => $service->process(
+        file: $file,
+        directory: 'media/test',
+        filename: 'oversized',
+    ))->toThrow(
+        InvalidArgumentException::class,
+        'Image dimensions exceed the maximum allowed size.',
+    );
 });
 
 it('accepts an image at the maximum source dimensions', function () {
@@ -255,7 +283,7 @@ it('rejects an image wider than the maximum source width', function () {
         4000,
     );
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'too-wide',
@@ -270,7 +298,7 @@ it('rejects an image taller than the maximum source height', function () {
         4001,
     );
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'too-tall',
@@ -418,7 +446,7 @@ it('rejects unsupported image mime types', function () {
         'application/x-httpd-php',
     );
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'malicious',
@@ -435,17 +463,17 @@ it('processes uploaded images into original, webp, and thumbnail assets', functi
         800,
     );
 
-    $data = new \App\Data\Media\MediaUploadData(
+    $data = new MediaUploadData(
         file: $file,
         altText: 'Gedung Dinas',
         caption: 'Gedung Dinas Arsip dan Perpustakaan',
     );
 
-    $media = app(\App\Services\Media\MediaService::class)
+    $media = app(MediaService::class)
         ->upload($data);
 
     expect($media)
-        ->toBeInstanceOf(\App\Models\Media::class)
+        ->toBeInstanceOf(Media::class)
         ->and($media->mime_type)
         ->toBe('image/jpeg')
         ->and($media->extension)
@@ -457,7 +485,7 @@ it('processes uploaded images into original, webp, and thumbnail assets', functi
 
     Storage::disk('public')
         ->assertExists(
-            $media->path . '/' . $media->file_name,
+            $media->path.'/'.$media->file_name,
         );
 
     expect($media->metadata)
@@ -524,7 +552,7 @@ it('cleans up partially created image assets when processing fails', function ()
         ->with('public')
         ->andReturn($disk);
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'gedung-dinas',
@@ -575,7 +603,7 @@ it('deletes the original asset after webp processing fails', function () {
         ->with('public')
         ->andReturn($disk);
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'failed-webp',
@@ -635,7 +663,7 @@ it('cleans up original and webp assets when thumbnail processing fails', functio
         ->with('public')
         ->andReturn($disk);
 
-    expect(fn() => $this->service->process(
+    expect(fn () => $this->service->process(
         file: $file,
         directory: 'media/test',
         filename: 'failed-thumbnail',
@@ -644,4 +672,79 @@ it('cleans up original and webp assets when thumbnail processing fails', functio
             RuntimeException::class,
             'Simulated thumbnail storage failure.',
         );
+});
+
+it('rejects an image with invalid image content before storing any asset', function () {
+    Storage::fake('public');
+
+    $file = UploadedFile::fake()->create(
+        'corrupt.jpg',
+        10,
+        'image/jpeg',
+    );
+
+    $service = app(ImageProcessingService::class);
+
+    expect(fn () => $service->process(
+        file: $file,
+        directory: 'media/2026/12',
+        filename: 'corrupt-test',
+    ))->toThrow(InvalidArgumentException::class);
+
+    Storage::disk('public')->assertDirectoryEmpty('media/2026/12');
+});
+
+it('logs a warning when cleanup of partially created assets fails', function () {
+    Storage::fake('public');
+
+    $file = UploadedFile::fake()->image(
+        'cleanup-failure.jpg',
+        1200,
+        800,
+    );
+
+    $disk = Storage::disk('public');
+    $diskMock = Mockery::mock($disk)->makePartial();
+
+    // Penyimpanan original berhasil.
+    $diskMock->shouldReceive('put')
+        ->once()
+        ->ordered()
+        ->andReturnTrue();
+
+    // Penyimpanan WebP gagal.
+    $diskMock->shouldReceive('put')
+        ->once()
+        ->ordered()
+        ->andThrow(
+            new RuntimeException('Simulated WebP storage failure.'),
+        );
+
+    // Penghapusan original juga gagal.
+    $diskMock->shouldReceive('delete')
+        ->once()
+        ->with(['media/2026/12/cleanup-failure.jpg'])
+        ->andReturnFalse();
+
+    Storage::shouldReceive('disk')
+        ->with('public')
+        ->andReturn($diskMock);
+
+    Log::shouldReceive('warning')
+        ->once()
+        ->withArgs(
+            fn (string $message, array $context): bool => $message === 'Failed to clean up image assets after processing failure.'
+                && isset($context['paths']),
+        );
+
+    $service = new ImageProcessingService;
+
+    expect(fn () => $service->process(
+        file: $file,
+        directory: 'media/2026/12',
+        filename: 'cleanup-failure',
+    ))->toThrow(
+        RuntimeException::class,
+        'Simulated WebP storage failure.',
+    );
 });

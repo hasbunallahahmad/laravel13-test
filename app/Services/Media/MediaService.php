@@ -8,10 +8,12 @@ use App\Data\Media\MediaUpdateData;
 use App\Data\Media\MediaUploadData;
 use App\Models\Media;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Exceptions\ImageDecoderException;
 use Throwable;
-
 
 final class MediaService
 {
@@ -38,7 +40,6 @@ final class MediaService
 
         return $media->refresh();
     }
-
 
     public function forceDelete(Media $media): void
     {
@@ -81,8 +82,6 @@ final class MediaService
         }
     }
 
-
-
     /**
      * @return list<string>
      */
@@ -120,15 +119,21 @@ final class MediaService
 
     private function uploadImage(MediaUploadData $data): Media
     {
-        $directory = 'media/' . now()->format('Y/m');
+        $directory = 'media/'.now()->format('Y/m');
 
         $filename = (string) Str::uuid();
 
-        $processed = $this->imageProcessor->process(
-            file: $data->file,
-            directory: $directory,
-            filename: $filename,
-        );
+        try {
+            $processed = $this->imageProcessor->process(
+                file: $data->file,
+                directory: $directory,
+                filename: $filename,
+            );
+        } catch (ImageDecoderException|\InvalidArgumentException) {
+            throw ValidationException::withMessages([
+                'file' => 'File gambar tidak valid atau tidak dapat dibaca.',
+            ]);
+        }
 
         try {
             return DB::transaction(function () use (
@@ -193,11 +198,31 @@ final class MediaService
                 ]);
             });
         } catch (Throwable $exception) {
-            $this->storage->delete(
-                $stored['disk'],
-                $stored['path'],
-                $stored['file_name'],
-            );
+            try {
+                $deleted = $this->storage->delete(
+                    $stored['disk'],
+                    $stored['path'],
+                    $stored['file_name'],
+                );
+
+                if (! $deleted) {
+                    Log::warning(
+                        'Failed to clean up non-image media after upload failure.',
+                        [
+                            'path' => $stored['path'].'/'.$stored['file_name'],
+                        ],
+                    );
+                }
+            } catch (Throwable $cleanupException) {
+                Log::warning(
+                    'Failed to clean up non-image media after upload failure.',
+                    [
+                        'path' => $stored['path'].'/'.$stored['file_name'],
+                        'exception' => $cleanupException::class,
+                        'message' => $cleanupException->getMessage(),
+                    ],
+                );
+            }
 
             throw $exception;
         }
@@ -225,20 +250,40 @@ final class MediaService
      */
     private function deleteProcessedAssets(array $processed): void
     {
-        $paths = [
-            $processed['original_path'],
-            $processed['webp_path'],
-            $processed['thumbnail_path'],
-        ];
-
-        Storage::disk('public')->delete(
-            array_values(
-                array_filter(
-                    $paths,
-                    static fn(?string $path): bool => $path !== null,
-                ),
+        $paths = array_values(
+            array_filter(
+                [
+                    $processed['original_path'],
+                    $processed['webp_path'],
+                    $processed['thumbnail_path'],
+                ],
+                static fn (?string $path): bool => $path !== null,
             ),
         );
+
+        if ($paths === []) {
+            return;
+        }
+
+        try {
+            $deleted = Storage::disk('public')->delete($paths);
+
+            if (! $deleted) {
+                Log::warning(
+                    'Failed to clean up processed media assets after upload failure.',
+                    ['paths' => $paths],
+                );
+            }
+        } catch (Throwable $cleanupException) {
+            Log::warning(
+                'Failed to clean up processed media assets after upload failure.',
+                [
+                    'paths' => $paths,
+                    'exception' => $cleanupException::class,
+                    'message' => $cleanupException->getMessage(),
+                ],
+            );
+        }
     }
 
     /**
