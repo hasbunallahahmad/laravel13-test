@@ -34,7 +34,6 @@ Route::get('/artikel/{slug}', [PublicContentController::class, 'article'])
 Route::get('/publikasi/{slug}', [PublicContentController::class, 'publication'])
     ->name('public.publication.show');
 
-
 Route::get('/halaman/{slug}', [PublicContentController::class, 'page'])
     ->name('public.page.show');
 
@@ -324,4 +323,4 @@ Route::middleware(['auth'])
 |--------------------------------------------------------------------------
 */
 
-require __DIR__ . '/settings.php';
+require __DIR__.'/settings.php';

@@ -27,9 +27,10 @@ class SettingFactory extends Factory
 
             'key' => fake()->unique()->slug(3),
 
-            'value' => fake()->sentence(),
-
+            // Type harus ditetapkan sebelum value.
             'type' => 'string',
+
+            'value' => fake()->sentence(),
 
             'is_public' => true,
         ];
@@ -40,8 +41,8 @@ class SettingFactory extends Factory
      */
     public function boolean(bool $value = true): static
     {
-        return $this->state(fn(): array => [
-            'value' => $value ? 'true' : 'false',
+        return $this->state(fn (): array => [
+            'value' => $value,
             'type' => 'boolean',
         ]);
     }
@@ -51,8 +52,8 @@ class SettingFactory extends Factory
      */
     public function integer(int $value = 1): static
     {
-        return $this->state(fn(): array => [
-            'value' => (string) $value,
+        return $this->state(fn (): array => [
+            'value' => $value,
             'type' => 'integer',
         ]);
     }
@@ -60,13 +61,13 @@ class SettingFactory extends Factory
     /**
      * Create a JSON setting.
      *
-     * @param array<string, mixed> $value
+     * @param  array<string, mixed>  $value
      */
     public function json(array $value = []): static
     {
-        return $this->state(fn(): array => [
-            'value' => json_encode($value),
+        return $this->state(fn (): array => [
             'type' => 'json',
+            'value' => $value,
         ]);
     }
 
@@ -75,7 +76,7 @@ class SettingFactory extends Factory
      */
     public function private(): static
     {
-        return $this->state(fn(): array => [
+        return $this->state(fn (): array => [
             'is_public' => false,
         ]);
     }

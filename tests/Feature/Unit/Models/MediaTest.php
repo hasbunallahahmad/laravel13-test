@@ -19,7 +19,7 @@ test('media automatically receives a uuid', function () {
 });
 
 test('media uses uuid for route model binding', function () {
-    $media = new Media();
+    $media = new Media;
 
     expect($media->getRouteKeyName())
         ->toBe('uuid');

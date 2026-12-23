@@ -22,7 +22,7 @@ final class PublicMenuService
     public function getMenus(string $location = 'header'): Collection
     {
         if (! in_array($location, ['header', 'footer'], true)) {
-            return new Collection();
+            return new Collection;
         }
 
         $menus = Menu::query()
@@ -30,7 +30,7 @@ final class PublicMenuService
             ->where('is_active', true)
             ->whereNull('parent_id')
             ->with([
-                'children' => fn($query) => $query
+                'children' => fn ($query) => $query
                     ->where('location', $location)
                     ->where('is_active', true)
                     ->orderBy('sort_order')

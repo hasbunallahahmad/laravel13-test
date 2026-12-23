@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             SuperAdminSeeder::class,
             DefaultSettingsSeeder::class,
             HomepageSectionSeeder::class,
+            FooterMenuSeeder::class,
         ]);
     }
 }

@@ -51,10 +51,10 @@ class FortifyServiceProvider extends ServiceProvider
      */
     private function configureViews(): void
     {
-        Fortify::loginView(fn() => view('pages::auth.login'));
-        Fortify::confirmPasswordView(fn() => view('pages::auth.confirm-password'));
-        Fortify::resetPasswordView(fn() => view('pages::auth.reset-password'));
-        Fortify::requestPasswordResetLinkView(fn() => view('pages::auth.forgot-password'));
+        Fortify::loginView(fn () => view('pages::auth.login'));
+        Fortify::confirmPasswordView(fn () => view('pages::auth.confirm-password'));
+        Fortify::resetPasswordView(fn () => view('pages::auth.reset-password'));
+        Fortify::requestPasswordResetLinkView(fn () => view('pages::auth.forgot-password'));
     }
 
     /**
@@ -69,7 +69,7 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(
                 Str::lower($request->input(Fortify::username()))
-                    . '|' .
+                    .'|'.
                     $request->ip()
             );
 

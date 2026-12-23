@@ -7,9 +7,7 @@ namespace App\Http\Requests\Admin\Settings;
 use App\Data\Settings\SettingData;
 use App\Models\Setting;
 use App\Rules\Settings\ValidSettingValue;
-use App\Support\Settings\SettingValueCaster;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use JsonException;
 
 final class UpdateSettingRequest extends FormRequest
@@ -26,8 +24,9 @@ final class UpdateSettingRequest extends FormRequest
     {
         $setting = $this->existingSetting();
 
-        $type = $setting?->type
-            ?? $this->input('type', 'string');
+        abort_unless($setting instanceof Setting, 404);
+
+        $type = $setting->type;
 
         if ($type !== 'boolean' || ! $this->has('value')) {
             return;
@@ -65,24 +64,12 @@ final class UpdateSettingRequest extends FormRequest
     {
         $setting = $this->existingSetting();
 
-        $type = $setting?->type
-            ?? $this->input('type', 'string');
+        abort_unless($setting instanceof Setting, 404);
 
         return [
             'value' => [
                 'nullable',
-                new ValidSettingValue($type),
-            ],
-
-            'type' => [
-                $setting ? 'sometimes' : 'required',
-                'string',
-                Rule::in(SettingValueCaster::SUPPORTED_TYPES),
-            ],
-
-            'is_public' => [
-                'sometimes',
-                'boolean',
+                new ValidSettingValue($setting->type),
             ],
         ];
     }
@@ -93,9 +80,9 @@ final class UpdateSettingRequest extends FormRequest
 
         $existing = $this->existingSetting();
 
-        $type = $existing?->type
-            ?? $validated['type'];
+        abort_unless($existing instanceof Setting, 404);
 
+        $type = $existing->type;
         $value = $validated['value'] ?? null;
 
         if ($type === 'json' && is_string($value)) {
@@ -107,18 +94,16 @@ final class UpdateSettingRequest extends FormRequest
                     JSON_THROW_ON_ERROR,
                 );
             } catch (JsonException) {
-                // Validation should already reject invalid JSON.
                 abort(422);
             }
         }
 
         return new SettingData(
-            group: (string) $this->route('group'),
-            key: (string) $this->route('key'),
+            group: $existing->group,
+            key: $existing->key,
             value: $value,
-            type: $type,
-            isPublic: $existing?->is_public
-                ?? ($validated['is_public'] ?? false),
+            type: $existing->type,
+            isPublic: $existing->is_public,
         );
     }
 }

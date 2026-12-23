@@ -19,7 +19,7 @@ final class MediaReferenceValidator
     }
 
     /**
-     * @param array<int, string> $mediaUuids
+     * @param  array<int, string>  $mediaUuids
      */
     public function validateMany(array $mediaUuids): void
     {

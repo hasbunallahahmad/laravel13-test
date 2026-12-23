@@ -60,7 +60,7 @@ final class HomepageSectionConfigurationResolver
 
         usort(
             $sections,
-            static fn(array $a, array $b): int => ($a['sort_order'] <=> $b['sort_order'])
+            static fn (array $a, array $b): int => ($a['sort_order'] <=> $b['sort_order'])
                 ?: ($registryOrder[$a['key']] <=> $registryOrder[$b['key']]),
         );
 

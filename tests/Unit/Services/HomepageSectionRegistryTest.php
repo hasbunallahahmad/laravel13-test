@@ -3,8 +3,8 @@
 
 use App\Services\Homepage\HomepageSectionRegistry;
 
-it('registers the six supported homepage sections', function () {
-    $registry = new HomepageSectionRegistry();
+it('registers the ten supported homepage sections', function () {
+    $registry = new HomepageSectionRegistry;
 
     expect($registry->all())
         ->toHaveKeys([
@@ -13,13 +13,17 @@ it('registers the six supported homepage sections', function () {
             'news',
             'agenda',
             'publications',
+            'external_services',
+            'announcements',
+            'public_information',
             'profile',
+            'cta',
         ])
-        ->toHaveCount(6);
+        ->toHaveCount(10);
 });
 
 it('returns a section definition by its key', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     expect($registry->get('hero'))
         ->toBeArray()
@@ -33,21 +37,20 @@ it('returns a section definition by its key', function () {
 });
 
 it('returns null for an unknown section key', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     expect($registry->get('unknown-section'))->toBeNull();
 });
 
 it('does not register arbitrary section keys', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     expect($registry->has('hero'))->toBeTrue()
         ->and($registry->has('unknown-section'))->toBeFalse();
 });
 
-
 it('keeps every registered key consistent with its definition', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     foreach ($registry->all() as $key => $definition) {
         expect($definition['key'])->toBe($key);
@@ -55,7 +58,7 @@ it('keeps every registered key consistent with its definition', function () {
 });
 
 it('provides valid default configuration metadata for every section', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     foreach ($registry->all() as $definition) {
         expect($definition['default_enabled'])->toBeBool()
@@ -68,7 +71,7 @@ it('provides valid default configuration metadata for every section', function (
 });
 
 it('assigns a unique sort order to every registered section', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     $sortOrders = array_column($registry->all(), 'default_sort_order');
 
@@ -76,7 +79,7 @@ it('assigns a unique sort order to every registered section', function () {
 });
 
 it('keeps section definitions isolated from external array mutations', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     $sections = $registry->all();
     $sections['hero']['key'] = 'tampered';
@@ -89,7 +92,7 @@ it('keeps section definitions isolated from external array mutations', function 
 });
 
 it('does not resolve section keys with different casing or whitespace', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     expect($registry->get('Hero'))->toBeNull()
         ->and($registry->get(' hero'))->toBeNull()
@@ -99,7 +102,7 @@ it('does not resolve section keys with different casing or whitespace', function
 });
 
 it('preserves the agreed default section order', function () {
-    $registry = new HomepageSectionRegistry();
+    $registry = new HomepageSectionRegistry;
 
     expect(array_keys($registry->all()))->toBe([
         'hero',
@@ -107,9 +110,13 @@ it('preserves the agreed default section order', function () {
         'news',
         'agenda',
         'publications',
+        'external_services',
+        'announcements',
+        'public_information',
         'profile',
+        'cta',
     ]);
 
     expect(array_values(array_column($registry->all(), 'default_sort_order')))
-        ->toBe([10, 20, 30, 40, 50, 60]);
+        ->toBe([10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
 });

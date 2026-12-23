@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Models\HomepageSection;
 use App\Services\Homepage\HomepageSectionConfigurationResolver;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 uses(RefreshDatabase::class);
@@ -29,6 +31,7 @@ it('returns all registered sections in the configured order', function () {
             'services',
             'agenda',
             'publications',
+            'external_services',
             'announcements',
             'public_information',
             'profile',
@@ -46,6 +49,7 @@ it('uses registry defaults when database records do not exist', function () {
             'news',
             'agenda',
             'publications',
+            'external_services',
             'announcements',
             'public_information',
             'profile',
@@ -66,17 +70,27 @@ it('uses registry defaults when database records do not exist', function () {
 
     expect($cta)->toMatchArray([
         'key' => 'cta',
-        'is_enabled' => true,
-        'sort_order' => 90,
+        'is_enabled' => false,
+        'sort_order' => 100,
+        'config_version' => 1,
+        'settings' => [],
+    ]);
+
+    $announcements = collect($sections)->firstWhere('key', 'announcements');
+
+    expect($announcements)->toMatchArray([
+        'key' => 'announcements',
+        'is_enabled' => false,
+        'sort_order' => 70,
         'config_version' => 1,
         'settings' => [],
     ]);
 });
 
-it('returns all nine registered sections', function () {
+it('returns all ten registered sections', function () {
     $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
 
-    expect($sections)->toHaveCount(9)
+    expect($sections)->toHaveCount(10)
         ->and(array_column($sections, 'key'))
         ->toContain(
             'hero',
@@ -84,6 +98,7 @@ it('returns all nine registered sections', function () {
             'news',
             'agenda',
             'publications',
+            'external_services',
             'announcements',
             'public_information',
             'profile',
@@ -122,7 +137,7 @@ it('ignores database records that are not registered', function () {
 
     $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
 
-    expect($sections)->toHaveCount(9)
+    expect($sections)->toHaveCount(10)
         ->and(array_column($sections, 'key'))
         ->not->toContain('unknown-section');
 });
@@ -226,4 +241,52 @@ it('logs a warning when database settings are invalid', function () {
         );
 
     app(HomepageSectionConfigurationResolver::class)->resolve();
+});
+
+it('resolves all sections using a single database query', function () {
+    HomepageSection::query()->forceCreate([
+        'key' => 'news',
+        'is_enabled' => false,
+        'sort_order' => 30,
+    ]);
+
+    $queries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$queries): void {
+            if (
+                str_contains(
+                    strtolower($query->sql),
+                    'homepage_sections',
+                )
+            ) {
+                $queries[] = $query;
+            }
+        },
+    );
+
+    $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
+
+    expect($sections)->toHaveCount(10)
+        ->and($queries)->toHaveCount(1);
+});
+
+it('returns consistent data types for all resolved sections', function () {
+    HomepageSection::query()->forceCreate([
+        'key' => 'news',
+        'is_enabled' => false,
+        'sort_order' => 35,
+        'config_version' => 2,
+        'settings' => [],
+    ]);
+
+    $sections = app(HomepageSectionConfigurationResolver::class)->resolve();
+
+    foreach ($sections as $section) {
+        expect($section['key'])->toBeString()
+            ->and($section['is_enabled'])->toBeBool()
+            ->and($section['sort_order'])->toBeInt()
+            ->and($section['config_version'])->toBeInt()
+            ->and($section['settings'])->toBeArray();
+    }
 });

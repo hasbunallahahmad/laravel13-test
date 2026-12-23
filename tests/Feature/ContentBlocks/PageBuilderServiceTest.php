@@ -51,7 +51,7 @@ it('rejects creating a block for non-page content', function (): void {
     ]);
 
     expect(
-        fn() => $this->service->createBlock(
+        fn () => $this->service->createBlock(
             content: $content,
             type: ContentBlockType::TEXT,
             data: [
@@ -91,7 +91,7 @@ it('rejects an image block when the media does not exist', function (): void {
     $mediaUuid = (string) Str::uuid();
 
     expect(
-        fn() => $this->service->createBlock(
+        fn () => $this->service->createBlock(
             content: $content,
             type: ContentBlockType::IMAGE,
             data: [
@@ -114,7 +114,7 @@ it('rejects an image block when the media has been soft deleted', function (): v
     expect($media->trashed())->toBeTrue();
 
     expect(
-        fn() => $this->service->createBlock(
+        fn () => $this->service->createBlock(
             content: $content,
             type: ContentBlockType::IMAGE,
             data: [
@@ -170,7 +170,7 @@ it('rejects a gallery when one media reference does not exist', function (): voi
     $media = Media::factory()->create();
 
     expect(
-        fn() => $this->service->createBlock(
+        fn () => $this->service->createBlock(
             content: $content,
             type: ContentBlockType::GALLERY,
             data: [
@@ -194,7 +194,7 @@ it('rejects a gallery when one media reference has been soft deleted', function 
     $mediaTwo->delete();
 
     expect(
-        fn() => $this->service->createBlock(
+        fn () => $this->service->createBlock(
             content: $content,
             type: ContentBlockType::GALLERY,
             data: [
@@ -340,7 +340,7 @@ it('rejects updating a block that does not belong to the page', function (): voi
     ]);
 
     expect(
-        fn() => $this->service->updateBlock(
+        fn () => $this->service->updateBlock(
             content: $page,
             block: $block,
             type: ContentBlockType::TEXT,
@@ -382,7 +382,7 @@ it('rejects deleting a block that does not belong to the page', function (): voi
     ]);
 
     expect(
-        fn() => $this->service->deleteBlock(
+        fn () => $this->service->deleteBlock(
             content: $page,
             block: $block,
         )
@@ -428,7 +428,7 @@ it('rejects restoring a block that does not belong to the page', function (): vo
     $block->delete();
 
     expect(
-        fn() => $this->service->restoreBlock(
+        fn () => $this->service->restoreBlock(
             content: $page,
             block: $block,
         )
@@ -494,7 +494,7 @@ it('rejects reordering when a block does not belong to the page', function (): v
     ]);
 
     expect(
-        fn() => $this->service->reorderBlocks(
+        fn () => $this->service->reorderBlocks(
             content: $page,
             blockUuids: [
                 $blockOne->uuid,
@@ -513,7 +513,7 @@ it('rejects reordering a non-page content', function (): void {
     ]);
 
     expect(
-        fn() => $this->service->reorderBlocks(
+        fn () => $this->service->reorderBlocks(
             content: $content,
             blockUuids: [],
         )

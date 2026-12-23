@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\HomepageSection;
-use LogicException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use LogicException;
 
 uses(RefreshDatabase::class);
 
@@ -45,7 +45,6 @@ it('casts attributes to their expected types', function () {
         ->and($section->settings)->toBeArray();
 });
 
-
 it('uses database defaults for optional configuration attributes', function () {
     $section = HomepageSection::query()->forceCreate([
         'key' => 'profile',
@@ -58,7 +57,6 @@ it('uses database defaults for optional configuration attributes', function () {
         ->and($section->config_version)->toBe(1)
         ->and($section->settings)->toBeNull();
 });
-
 
 it('does not allow key to be changed through mass assignment', function () {
     $section = HomepageSection::query()->forceCreate([
@@ -86,7 +84,7 @@ it('enforces unique section keys at database level', function () {
         'key' => 'hero',
     ]);
 
-    expect(fn() => HomepageSection::query()->forceCreate([
+    expect(fn () => HomepageSection::query()->forceCreate([
         'key' => 'hero',
     ]))->toThrow(QueryException::class);
 });
@@ -195,8 +193,6 @@ it('updates operational attributes without changing its identity', function () {
         ->and($section->settings)->toBe(['layout' => 'editorial']);
 });
 
-
-
 it('does not allow the section key to be changed directly after creation', function () {
     $section = HomepageSection::query()->forceCreate([
         'key' => 'hero',
@@ -204,7 +200,7 @@ it('does not allow the section key to be changed directly after creation', funct
 
     $section->key = 'unknown-section';
 
-    expect(fn() => $section->save())
+    expect(fn () => $section->save())
         ->toThrow(LogicException::class);
 
     expect($section->fresh()->key)->toBe('hero');

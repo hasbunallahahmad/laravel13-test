@@ -32,7 +32,7 @@ final class MenuFactory extends Factory
 
     public function url(?string $url = null): static
     {
-        return $this->state(fn(): array => [
+        return $this->state(fn (): array => [
             'type' => 'url',
             'url' => $url ?? fake()->url(),
             'route_name' => null,

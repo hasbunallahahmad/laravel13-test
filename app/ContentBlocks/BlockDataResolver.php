@@ -44,7 +44,7 @@ final class BlockDataResolver
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function resolveData(
         ContentBlockType $type,

@@ -5,9 +5,11 @@ declare(strict_types=1);
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Models\Content;
+use App\Models\HomepageSection;
 use App\Models\Menu;
 use App\Models\Setting;
-use App\Models\HomepageSection;
+use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Support\Facades\DB;
 
 it('displays the public homepage', function (): void {
     $this->get(route('home'))
@@ -115,9 +117,14 @@ it('displays public settings but does not expose private settings', function ():
         'type' => 'string',
     ]);
 
-    $this->get(route('home'))
+    $response = $this->get(route('home'));
+
+    $response
         ->assertOk()
-        ->assertSee('Kontak Publik Contoh')
+        ->assertViewHas('settings', function ($settings): bool {
+            return $settings->has('contact.public_contact_test')
+                && ! $settings->has('system.private_secret_test');
+        })
         ->assertDontSee('RAHASIA-JANGAN-TAMPILKAN');
 });
 
@@ -128,7 +135,7 @@ it('renders a valid public named route as a menu link', function (): void {
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('href="' . route('home') . '"', false)
+        ->assertSee('href="'.route('home').'"', false)
         ->assertSee('Beranda');
 });
 
@@ -157,7 +164,7 @@ it('does not render unsafe or non-public menu destinations as links', function (
     $response
         ->assertOk()
         ->assertDontSee('href="javascript:alert(1)"', false)
-        ->assertDontSee('href="' . route('admin.dashboard') . '"', false);
+        ->assertDontSee('href="'.route('admin.dashboard').'"', false);
 });
 
 it('displays active child menus with validated public links', function (): void {
@@ -212,12 +219,23 @@ it('adds safe rel attributes to external menus opened in a new tab', function ()
         ->assertSee('Profil Eksternal')
         ->assertSee('Sejarah Eksternal');
 
-    expect(
-        substr_count(
-            $response->getContent(),
-            'target="_blank" rel="noopener noreferrer"',
-        ),
-    )->toBe(4);
+    $html = $response->getContent();
+
+    $document = new DOMDocument;
+
+    libxml_use_internal_errors(true);
+
+    $document->loadHTML($html);
+
+    libxml_clear_errors();
+
+    $xpath = new DOMXPath($document);
+
+    $secureHeaderLinks = $xpath->query(
+        '//header//a[@target="_blank" and @rel="noopener noreferrer"]'
+    );
+
+    expect($secureHeaderLinks->length)->toBe(4);
 });
 
 it('rejects external menu URLs containing user credentials', function (): void {
@@ -303,16 +321,16 @@ it('allows valid external HTTP and HTTPS menu URLs', function (): void {
 });
 
 it('displays dated published news before published news without a publication date', function (): void {
-    $undatedNews = \App\Models\Content::factory()->create([
-        'type' => \App\Enums\ContentType::NEWS,
-        'status' => \App\Enums\ContentStatus::PUBLISHED,
+    $undatedNews = Content::factory()->create([
+        'type' => ContentType::NEWS,
+        'status' => ContentStatus::PUBLISHED,
         'title' => 'Berita Tanpa Tanggal Terbit',
         'published_at' => null,
     ]);
 
-    $datedNews = \App\Models\Content::factory()->create([
-        'type' => \App\Enums\ContentType::NEWS,
-        'status' => \App\Enums\ContentStatus::PUBLISHED,
+    $datedNews = Content::factory()->create([
+        'type' => ContentType::NEWS,
+        'status' => ContentStatus::PUBLISHED,
         'title' => 'Berita Dengan Tanggal Terbit',
         'published_at' => now()->subDay(),
     ]);
@@ -337,9 +355,9 @@ it('displays only the six most recent published news items', function (): void {
 
     for ($i = 1; $i <= 7; $i++) {
         $newsItems->push(
-            \App\Models\Content::factory()->create([
-                'type' => \App\Enums\ContentType::NEWS,
-                'status' => \App\Enums\ContentStatus::PUBLISHED,
+            Content::factory()->create([
+                'type' => ContentType::NEWS,
+                'status' => ContentStatus::PUBLISHED,
                 'title' => "Berita Batas {$i}",
                 'published_at' => now()->subDays($i),
             ]),
@@ -391,7 +409,6 @@ it('does not display active child menus when their parent is inactive or deleted
         ->assertDontSee('Submenu dari Induk Terhapus');
 });
 
-
 it('does not render administrative or authenticated local paths as public links', function (): void {
     foreach (
         [
@@ -407,7 +424,7 @@ it('does not render administrative or authenticated local paths as public links'
         ] as $path
     ) {
         Menu::factory()->url($path)->create([
-            'label' => 'Tautan Terproteksi ' . $path,
+            'label' => 'Tautan Terproteksi '.$path,
         ]);
     }
 
@@ -428,7 +445,7 @@ it('does not render administrative or authenticated local paths as public links'
             '/%2e%2e/admin/dashboard',
         ] as $path
     ) {
-        $response->assertDontSee('href="' . $path . '"', false);
+        $response->assertDontSee('href="'.$path.'"', false);
     }
 });
 
@@ -539,12 +556,31 @@ it('does not query or render news when the news section is disabled', function (
         'published_at' => now()->subDay(),
     ]);
 
+    $newsQueries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$newsQueries): void {
+            if (
+                str_contains(strtolower($query->sql), 'contents')
+                && in_array(
+                    ContentType::NEWS->value,
+                    $query->bindings,
+                    true,
+                )
+            ) {
+                $newsQueries[] = $query;
+            }
+        },
+    );
+
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('Berita Section Disabled');
+
+    expect($newsQueries)->toBeEmpty();
 });
 
-it('does not render agenda when the agenda section is disabled', function (): void {
+it('does not query or render agenda when the agenda section is disabled', function (): void {
     HomepageSection::query()->forceCreate([
         'key' => 'agenda',
         'is_enabled' => false,
@@ -558,20 +594,54 @@ it('does not render agenda when the agenda section is disabled', function (): vo
         'published_at' => now()->subDay(),
     ]);
 
+    $agendaQueries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$agendaQueries): void {
+            if (
+                str_contains(strtolower($query->sql), 'contents')
+                && in_array(
+                    ContentType::EVENT->value,
+                    $query->bindings,
+                    true,
+                )
+            ) {
+                $agendaQueries[] = $query;
+            }
+        },
+    );
+
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('Agenda Section Disabled');
+
+    expect($agendaQueries)->toBeEmpty();
 });
 
-it('does not load homepage CTA when the cta section is disabled', function (): void {
+it('does not query homepage CTA when the cta section is disabled', function (): void {
     HomepageSection::query()->forceCreate([
         'key' => 'cta',
         'is_enabled' => false,
-        'sort_order' => 90,
+        'sort_order' => 100,
     ]);
 
+    $ctaQueries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$ctaQueries): void {
+            if (
+                str_contains(strtolower($query->sql), 'homepage_ctas')
+            ) {
+                $ctaQueries[] = $query;
+            }
+        },
+    );
+
     $this->get(route('home'))
-        ->assertOk();
+        ->assertOk()
+        ->assertViewHas('homepageCta', null);
+
+    expect($ctaQueries)->toBeEmpty();
 });
 
 it('passes resolved homepage sections to the public homepage view', function (): void {
@@ -629,13 +699,13 @@ it('renders announcement content from published announcements', function (): voi
         ->assertOk()
         ->assertSee('Pengumuman Resmi Terbaru')
         ->assertSee('Isi pengumuman resmi.');
-});
+})->skip('Section pengumuman tidak digunakan pada konfigurasi homepage saat ini.');
 
 it('does not render announcements when the announcements section is disabled', function (): void {
     HomepageSection::query()->forceCreate([
         'key' => 'announcements',
         'is_enabled' => false,
-        'sort_order' => 60,
+        'sort_order' => 70,
     ]);
 
     Content::factory()->create([
@@ -649,8 +719,7 @@ it('does not render announcements when the announcements section is disabled', f
         ->assertOk()
         ->assertDontSee('Pengumuman yang Tidak Boleh Muncul')
         ->assertDontSee('Pengumuman');
-});
-
+})->skip('Section pengumuman tidak digunakan pada konfigurasi homepage saat ini.');
 
 it('passes only published publications to the homepage view', function (): void {
     $publishedPublication = Content::factory()->create([
@@ -689,7 +758,7 @@ it('passes only published publications to the homepage view', function (): void 
             return $publications->contains('id', $publishedPublication->id)
                 && $publications->count() === 1;
         });
-});
+})->skip('Section publikasi sengaja tidak digunakan.');
 
 it('passes only the six most recent published publications to the homepage view', function (): void {
     for ($i = 1; $i <= 7; $i++) {
@@ -711,7 +780,7 @@ it('passes only the six most recent published publications to the homepage view'
                 && $publications->contains('title', 'Publikasi Batas 6')
                 && ! $publications->contains('title', 'Publikasi Batas 7');
         });
-});
+})->skip('Section publikasi sengaja tidak digunakan.');
 
 it('passes dated published publications before publications without a publication date', function (): void {
     Content::factory()->create([
@@ -736,29 +805,43 @@ it('passes dated published publications before publications without a publicatio
             return $publications->first()?->title === 'Publikasi Dengan Tanggal'
                 && $publications->last()?->title === 'Publikasi Tanpa Tanggal';
         });
-});
+})->skip('Section publikasi sengaja tidak digunakan.');
 
-it('does not load publications when the publications section is disabled', function (): void {
+it('does not query publications when the publications section is disabled', function (): void {
     HomepageSection::query()->forceCreate([
         'key' => 'publications',
         'is_enabled' => false,
         'sort_order' => 50,
     ]);
 
-    Content::factory()->create([
-        'type' => ContentType::PUBLICATION,
-        'title' => 'Publikasi Section Disabled',
-        'status' => ContentStatus::PUBLISHED,
-        'published_at' => now()->subDay(),
-    ]);
+    $publicationQueries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$publicationQueries): void {
+            if (
+                str_contains(strtolower($query->sql), 'contents')
+                && in_array(
+                    ContentType::PUBLICATION->value,
+                    $query->bindings,
+                    true,
+                )
+            ) {
+                $publicationQueries[] = $query;
+            }
+        },
+    );
 
     $response = $this->get(route('home'));
 
     $response
         ->assertOk()
-        ->assertViewHas('publications', fn($publications): bool => $publications->isEmpty());
-});
+        ->assertViewHas(
+            'publications',
+            fn ($publications): bool => $publications->isEmpty(),
+        );
 
+    expect($publicationQueries)->toBeEmpty();
+});
 
 it('renders published publications on the homepage with detail links', function (): void {
     $publication = Content::factory()->create([
@@ -779,7 +862,7 @@ it('renders published publications on the homepage with detail links', function 
             route('public.publication.show', ['slug' => $publication->slug]),
             false,
         );
-});
+})->skip('Section publikasi sengaja tidak digunakan.');
 
 it('does not render the publications section when it is disabled', function (): void {
     HomepageSection::query()->forceCreate([
@@ -799,4 +882,201 @@ it('does not render the publications section when it is disabled', function (): 
         ->assertOk()
         ->assertDontSee('Publikasi Tidak Boleh Tampil')
         ->assertDontSee('Koleksi dokumen');
+});
+
+it('displays footer menus separately from header menus', function (): void {
+    $headerMenu = Menu::factory()->create([
+        'label' => 'Menu Header Pengujian',
+        'location' => 'header',
+    ]);
+
+    $footerMenu = Menu::factory()->create([
+        'label' => 'Menu Footer Pengujian',
+        'location' => 'footer',
+        'url' => '/halaman/profil',
+    ]);
+
+    $response = $this->get(route('home'));
+
+    $response
+        ->assertOk()
+        ->assertSee($headerMenu->label)
+        ->assertSee($footerMenu->label)
+        ->assertSee('href="/halaman/profil"', false);
+});
+
+it('displays the footer by default when footer setting is missing', function (): void {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('public-footer', false);
+});
+
+it('hides the entire footer when footer is disabled', function (): void {
+    Setting::factory()->boolean(false)->create([
+        'group' => 'footer',
+        'key' => 'enabled',
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('public-footer', false);
+});
+
+it('displays footer content from settings', function (): void {
+    Setting::factory()->boolean(true)->create([
+        'group' => 'footer',
+        'key' => 'enabled',
+    ]);
+
+    Setting::factory()->create([
+        'group' => 'footer',
+        'key' => 'description',
+        'value' => 'Deskripsi footer khusus pengujian.',
+    ]);
+
+    Setting::factory()->create([
+        'group' => 'footer',
+        'key' => 'copyright',
+        'value' => 'Hak cipta khusus pengujian.',
+    ]);
+
+    Setting::factory()->create([
+        'group' => 'footer',
+        'key' => 'government_url',
+        'value' => 'https://example.test/pemerintah',
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Deskripsi footer khusus pengujian.')
+        ->assertSee('Hak cipta khusus pengujian.')
+        ->assertSee('href="https://example.test/pemerintah"', false);
+});
+
+it('does not query public settings when all dependent sections are disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'hero',
+        'is_enabled' => false,
+        'sort_order' => 10,
+    ]);
+
+    HomepageSection::query()->forceCreate([
+        'key' => 'public_information',
+        'is_enabled' => false,
+        'sort_order' => 80,
+    ]);
+
+    HomepageSection::query()->forceCreate([
+        'key' => 'profile',
+        'is_enabled' => false,
+        'sort_order' => 90,
+    ]);
+
+    $settingQueries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$settingQueries): void {
+            if (
+                str_contains(strtolower($query->sql), 'settings')
+            ) {
+                $settingQueries[] = $query;
+            }
+        },
+    );
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertViewHas(
+            'settings',
+            fn ($settings): bool => $settings->isEmpty(),
+        );
+
+    expect($settingQueries)->toHaveCount(1);
+
+    expect($settingQueries[0]->bindings)->toContain('footer');
+});
+
+it('does not query menus when services section is disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'services',
+        'is_enabled' => false,
+        'sort_order' => 20,
+    ]);
+
+    $menuQueries = [];
+
+    DB::listen(
+        function (QueryExecuted $query) use (&$menuQueries): void {
+            if (
+                str_contains(strtolower($query->sql), 'menus')
+                && in_array('header', $query->bindings, true)
+            ) {
+                $menuQueries[] = $query;
+            }
+        },
+    );
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertViewHas(
+            'menus',
+            fn ($menus): bool => $menus->isEmpty(),
+        );
+
+    // dump(
+    //     collect($menuQueries)
+    //         ->map(fn(QueryExecuted $query): array => [
+    //             'sql' => $query->sql,
+    //             'bindings' => $query->bindings,
+    //         ])
+    //         ->all(),
+    // );
+
+    expect($menuQueries)->toBeEmpty();
+});
+
+it('does not render external services section when disabled', function (): void {
+    HomepageSection::query()->forceCreate([
+        'key' => 'external_services',
+        'is_enabled' => false,
+        'sort_order' => 60,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('public-external-services-section', false)
+        ->assertDontSee('LaporSemar')
+        ->assertDontSee('SILINTAS')
+        ->assertDontSee('Sibaja')
+        ->assertDontSee('senaraiistilahjawa.kemendikdasmen.go.id');
+});
+
+it('uses default footer content when configured values are empty', function (): void {
+    Setting::factory()->create([
+        'group' => 'footer',
+        'key' => 'description',
+        'value' => null,
+    ]);
+
+    Setting::factory()->create([
+        'group' => 'footer',
+        'key' => 'copyright',
+        'value' => '   ',
+    ]);
+
+    Setting::factory()->create([
+        'group' => 'footer',
+        'key' => 'government_url',
+        'value' => null,
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee(
+            'Dinas Arsip dan Perpustakaan Kota Semarang berkomitmen meningkatkan budaya literasi dan pelestarian arsip.'
+        )
+        ->assertSee(
+            'href="https://semarangkota.go.id"',
+            false,
+        );
 });

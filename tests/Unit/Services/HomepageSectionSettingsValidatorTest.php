@@ -18,7 +18,7 @@ it('rejects unknown section keys', function () {
         app(HomepageSectionRegistry::class),
     );
 
-    expect(fn() => $validator->validate('unknown', []))
+    expect(fn () => $validator->validate('unknown', []))
         ->toThrow(InvalidArgumentException::class);
 });
 
@@ -27,7 +27,7 @@ it('rejects non-array settings', function () {
         app(HomepageSectionRegistry::class),
     );
 
-    expect(fn() => $validator->validate('hero', 'invalid'))
+    expect(fn () => $validator->validate('hero', 'invalid'))
         ->toThrow(InvalidArgumentException::class);
 });
 
@@ -36,7 +36,7 @@ it('rejects arbitrary settings keys not defined in the registry', function () {
         app(HomepageSectionRegistry::class),
     );
 
-    expect(fn() => $validator->validate('hero', [
+    expect(fn () => $validator->validate('hero', [
         'blade' => 'admin.dashboard',
         'class' => 'App\\Models\\User',
         'script' => 'alert(1)',

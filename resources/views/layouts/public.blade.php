@@ -33,38 +33,6 @@
     </a>
 
     {{-- =====================================================
-         TOP BAR
-         ===================================================== --}}
-    {{-- <div class="public-topbar">
-        <div class="public-container public-topbar-inner">
-
-            <div class="public-government">
-                <span class="public-government-mark">
-                    Pemkot
-                </span>
-
-                <span>
-                    Pemerintah Kota Semarang
-                </span>
-            </div>
-
-            <div class="public-topbar-links">
-                <a href="#main-content">
-                    Aksesibilitas
-                </a>
-
-                <span aria-hidden="true">|</span>
-
-                <span>
-                    Bahasa Indonesia
-                </span>
-            </div>
-
-        </div>
-    </div> --}}
-
-
-    {{-- =====================================================
          HEADER
          ===================================================== --}}
     <header class="public-header">
@@ -224,102 +192,102 @@
     {{-- =====================================================
          FOOTER
          ===================================================== --}}
-    <footer class="public-footer">
+    @if ($footerSettings['enabled'])
+        <footer class="public-footer">
+            <div class="public-container">
 
-        <div class="public-container">
+                <div class="public-footer-grid">
 
-            <div class="public-footer-grid">
+                    {{-- Identitas instansi --}}
+                    <div class="public-footer-brand">
 
-                {{-- Identity --}}
-                <div class="public-footer-brand">
+                        <a href="{{ url('/') }}" class="public-footer-brand-link" aria-label="Beranda Dinas Arsip dan Perpustakaan Kota Semarang">
+                            <img src="{{ asset('images/brand/logo-pemkot-semarang.png') }}" alt="Lambang Pemerintah Kota Semarang" class="public-footer-logo" width="64" height="64"
+                                loading="lazy">
 
-                    <div class="public-footer-logo">
-                        D
-                    </div>
+                            <div>
+                                <p class="public-footer-title">
+                                    Dinas Arsip dan Perpustakaan
+                                </p>
 
-                    <div>
-                        <p class="public-footer-title">
-                            Dinas Arsip dan Perpustakaan
+                                <p class="public-footer-subtitle">
+                                    Kota Semarang
+                                </p>
+                            </div>
+                        </a>
+
+                        <p class="public-footer-description">
+                            {{ $footerSettings['description'] }}
                         </p>
 
-                        <p class="public-footer-subtitle">
-                            Kota Semarang
-                        </p>
                     </div>
+
+                    {{-- Navigasi Footer dari database --}}
+                    @forelse ($footerMenus as $menu)
+                        <div class="public-footer-column">
+
+                            <h2 class="public-footer-heading">
+                                {{ $menu->label }}
+                            </h2>
+
+                            @if ($menu->children->isNotEmpty())
+                                <ul class="public-footer-list">
+                                    @foreach ($menu->children as $child)
+                                        @if ($child->public_url !== null)
+                                            <li>
+                                                <a href="{{ $child->public_url }}"
+                                                    @if ($child->target === '_blank') target="_blank"
+                                                rel="noopener noreferrer" @endif>
+                                                    {{ $child->label }}
+                                                </a>
+                                            </li>
+                                        @endif
+                                    @endforeach
+                                </ul>
+                            @elseif ($menu->public_url !== null)
+                                <ul class="public-footer-list">
+                                    <li>
+                                        <a href="{{ $menu->public_url }}" @if ($menu->target === '_blank') target="_blank"
+                                        rel="noopener noreferrer" @endif>
+                                            {{ $menu->label }}
+                                        </a>
+                                    </li>
+                                </ul>
+                            @endif
+
+                        </div>
+                    @empty
+                        <div class="public-footer-column">
+                            <h2 class="public-footer-heading">
+                                Navigasi
+                            </h2>
+
+                            <p class="public-footer-description">
+                                Informasi navigasi belum tersedia.
+                            </p>
+                        </div>
+                    @endforelse
 
                 </div>
 
+                {{-- Copyright --}}
+                <div class="public-footer-bottom">
 
-                {{-- Informasi --}}
-                <div>
+                    <p>
+                        &copy; {{ date('Y') }}
+                        {{ $footerSettings['copyright'] }}.
+                        Seluruh hak cipta dilindungi.
+                    </p>
 
-                    <h2 class="public-footer-heading">
-                        Informasi
-                    </h2>
-
-                    <ul class="public-footer-list">
-
-                        <li>
-                            <a href="{{ url('/') }}">
-                                Beranda
-                            </a>
-                        </li>
-
-                        <li>
-                            <a href="#main-content">
-                                Pusat Informasi
-                            </a>
-                        </li>
-
-                    </ul>
-
-                </div>
-
-
-                {{-- Kontak --}}
-                <div>
-
-                    <h2 class="public-footer-heading">
-                        Kontak
-                    </h2>
-
-                    <div class="public-footer-contact">
-
-                        <p>
-                            Dinas Arsip dan Perpustakaan
-                            Kota Semarang
-                        </p>
-
-                        <p>
-                            Pemerintah Kota Semarang
-                        </p>
-
-                    </div>
+                    <a href="{{ $footerSettings['government_url'] }}" target="_blank" rel="noopener noreferrer">
+                        Pemerintah Kota Semarang
+                    </a>
 
                 </div>
 
             </div>
-
-
-            <div class="public-footer-bottom">
-
-                <p>
-                    &copy; {{ date('Y') }}
-                    Dinas Arsip dan Perpustakaan Kota Semarang.
-                    Seluruh hak cipta dilindungi.
-                </p>
-
-                <p>
-                    Situs resmi Pemerintah Kota Semarang
-                </p>
-
-            </div>
-
-        </div>
-
-    </footer>
-
-
+        </footer>
+    @endif
     {{-- =====================================================
          PUBLIC JAVASCRIPT
          ===================================================== --}}

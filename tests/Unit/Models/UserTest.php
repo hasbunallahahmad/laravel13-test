@@ -3,6 +3,8 @@
 namespace Tests\Unit\Models;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Spatie\Permission\Traits\HasRoles;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -12,7 +14,7 @@ class UserTest extends TestCase
         $traits = class_uses_recursive(User::class);
 
         $this->assertContains(
-            \Illuminate\Database\Eloquent\SoftDeletes::class,
+            SoftDeletes::class,
             $traits,
         );
     }
@@ -22,7 +24,7 @@ class UserTest extends TestCase
         $traits = class_uses_recursive(User::class);
 
         $this->assertContains(
-            \Spatie\Permission\Traits\HasRoles::class,
+            HasRoles::class,
             $traits,
         );
     }

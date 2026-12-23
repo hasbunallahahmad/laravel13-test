@@ -250,9 +250,12 @@ test('media index renders admin shell', function () {
 
     $response->assertOk();
 
-    $response->assertSee('Media Library');
+    $response->assertSee('Pustaka Media');
     $response->assertSee('Dashboard');
-    $response->assertSee('Settings');
+    $response->assertDontSee(
+        'href="'.route('admin.settings.index').'"',
+        false,
+    );
 });
 
 test('menu index renders admin shell', function () {
@@ -269,9 +272,12 @@ test('menu index renders admin shell', function () {
 
     $response->assertOk();
 
-    $response->assertSee('Menu Management');
+    $response->assertSee('Menu Navigasi');
     $response->assertSee('Dashboard');
-    $response->assertSee('Settings');
+    $response->assertDontSee(
+        'href="'.route('admin.settings.index').'"',
+        false,
+    );
 });
 
 test('admin shell displays success flash notification', function () {

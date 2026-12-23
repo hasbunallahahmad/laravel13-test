@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 use App\Models\HomepageSection;
 use App\Services\Homepage\HomepageSectionRegistry;
+use Database\Seeders\HomepageSectionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
 it('creates all sections registered in the registry', function () {
-    $this->seed(\Database\Seeders\HomepageSectionSeeder::class);
+    $this->seed(HomepageSectionSeeder::class);
 
     $registry = app(HomepageSectionRegistry::class);
 
@@ -30,15 +31,15 @@ it('creates all sections registered in the registry', function () {
 });
 
 it('does not create duplicate sections when seeded repeatedly', function () {
-    $this->seed(\Database\Seeders\HomepageSectionSeeder::class);
-    $this->seed(\Database\Seeders\HomepageSectionSeeder::class);
+    $this->seed(HomepageSectionSeeder::class);
+    $this->seed(HomepageSectionSeeder::class);
 
     expect(HomepageSection::query()->count())
         ->toBe(count(app(HomepageSectionRegistry::class)->all()));
 });
 
 it('preserves administrator changes when seeded repeatedly', function () {
-    $this->seed(\Database\Seeders\HomepageSectionSeeder::class);
+    $this->seed(HomepageSectionSeeder::class);
 
     $section = HomepageSection::query()
         ->where('key', 'news')
@@ -54,7 +55,7 @@ it('preserves administrator changes when seeded repeatedly', function () {
         ],
     ]);
 
-    $this->seed(\Database\Seeders\HomepageSectionSeeder::class);
+    $this->seed(HomepageSectionSeeder::class);
 
     $section->refresh();
 
@@ -68,7 +69,7 @@ it('preserves administrator changes when seeded repeatedly', function () {
 });
 
 it('does not create sections that are not registered', function () {
-    $this->seed(\Database\Seeders\HomepageSectionSeeder::class);
+    $this->seed(HomepageSectionSeeder::class);
 
     expect(
         HomepageSection::query()

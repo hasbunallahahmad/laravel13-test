@@ -32,7 +32,7 @@ final class Menu extends Model
 
     protected static function booted(): void
     {
-        static::creating(function (Menu $menu): void {
+        self::creating(function (Menu $menu): void {
             $menu->uuid ??= (string) Str::uuid();
 
             $menu->name = self::resolveUniqueName(
@@ -77,11 +77,11 @@ final class Menu extends Model
         $suffix = 2;
 
         while (
-            static::withTrashed()
-            ->where('name', $name)
-            ->exists()
+            self::withTrashed()
+                ->where('name', $name)
+                ->exists()
         ) {
-            $name = $baseName . '-' . $suffix;
+            $name = $baseName.'-'.$suffix;
             $suffix++;
         }
 

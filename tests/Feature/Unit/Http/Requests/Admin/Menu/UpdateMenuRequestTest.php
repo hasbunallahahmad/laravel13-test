@@ -2,26 +2,25 @@
 
 declare(strict_types=1);
 
+use App\Data\Menu\MenuData;
 use App\Http\Requests\Admin\Menu\UpdateMenuRequest;
 use App\Models\Menu;
 use Illuminate\Support\Facades\Validator;
 
-
-
-function validateMenuUpdate(Menu $menu, array $data): \Illuminate\Contracts\Validation\Validator
+function validateMenuUpdate(Menu $menu, array $data): Illuminate\Contracts\Validation\Validator
 {
     $data = array_merge([
         'location' => 'header',
     ], $data);
 
     $request = UpdateMenuRequest::create(
-        '/admin/menus/' . $menu->uuid,
+        '/admin/menus/'.$menu->uuid,
         'PATCH',
         $data,
     );
 
     $request->setRouteResolver(
-        fn() => new class($menu)
+        fn () => new class($menu)
         {
             public function __construct(
                 private readonly Menu $menu,
@@ -41,8 +40,6 @@ function validateMenuUpdate(Menu $menu, array $data): \Illuminate\Contracts\Vali
         $request->rules(),
     );
 }
-
-
 
 test('update menu request class exists', function () {
     expect(class_exists(UpdateMenuRequest::class))->toBeTrue();
@@ -354,7 +351,6 @@ test('route menu cannot contain url when updated', function () {
     expect($validator->fails())->toBeTrue();
 });
 
-
 test('update menu request converts validated data to menu data', function () {
     $menu = Menu::query()->create([
         'name' => 'main-menu',
@@ -386,13 +382,13 @@ test('update menu request converts validated data to menu data', function () {
     expect($validator->passes())->toBeTrue();
 
     $request = UpdateMenuRequest::create(
-        '/admin/menus/' . $menu->uuid,
+        '/admin/menus/'.$menu->uuid,
         'PATCH',
         $data,
     );
 
     $request->setRouteResolver(
-        fn() => new class($menu)
+        fn () => new class($menu)
         {
             public function __construct(
                 private readonly Menu $menu,
@@ -416,7 +412,7 @@ test('update menu request converts validated data to menu data', function () {
 
     $menuData = $request->toData();
 
-    expect($menuData)->toBeInstanceOf(\App\Data\Menu\MenuData::class)
+    expect($menuData)->toBeInstanceOf(MenuData::class)
         ->and($menuData->name)->toBe('main-menu-updated')
         ->and($menuData->label)->toBe('Menu Utama Updated')
         ->and($menuData->type)->toBe('url')

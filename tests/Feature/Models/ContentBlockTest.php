@@ -90,7 +90,7 @@ it('does not allow uuid to be changed', function (): void {
 
     $block->uuid = (string) fake()->uuid();
 
-    expect(fn() => $block->save())
+    expect(fn () => $block->save())
         ->toThrow(LogicException::class);
 });
 
@@ -229,6 +229,6 @@ it('validates data explicitly', function (): void {
     ]);
 
     expect(
-        fn() => TextBlockData::validate([])
+        fn () => TextBlockData::validate([])
     )->toThrow(InvalidArgumentException::class);
 });

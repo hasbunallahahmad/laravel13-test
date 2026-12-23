@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Data\Menu\MenuData;
 use App\Http\Requests\Admin\Menu\StoreMenuRequest;
+use App\Models\Menu;
 use Illuminate\Support\Facades\Validator;
 
-
-
-function validateMenu(array $data): \Illuminate\Contracts\Validation\Validator
+function validateMenu(array $data): Illuminate\Contracts\Validation\Validator
 {
     $data = array_merge([
         'location' => 'header',
@@ -24,8 +24,6 @@ function validateMenu(array $data): \Illuminate\Contracts\Validation\Validator
         $request->rules(),
     );
 }
-
-
 
 test('menu request accepts a valid url menu', function () {
     $validator = validateMenu([
@@ -118,7 +116,7 @@ test('menu request rejects non existent parent', function () {
 });
 
 test('menu request accepts an existing parent', function () {
-    $parent = \App\Models\Menu::query()->create([
+    $parent = Menu::query()->create([
         'name' => 'parent-menu',
         'label' => 'Parent Menu',
         'type' => 'url',
@@ -177,7 +175,7 @@ test('menu request converts validated data to menu data', function () {
     $data = $request->toData();
 
     expect($data)
-        ->toBeInstanceOf(\App\Data\Menu\MenuData::class)
+        ->toBeInstanceOf(MenuData::class)
         ->and($data->name)->toBe('main-menu')
         ->and($data->label)->toBe('Menu Utama')
         ->and($data->type)->toBe('url')

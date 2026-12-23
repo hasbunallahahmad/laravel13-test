@@ -53,7 +53,7 @@ final class ContentController extends Controller
         );
     }
 
-    public function publication(string $slug): view
+    public function publication(string $slug): View
     {
         return $this->show(
             $this->findPublishedContent(ContentType::PUBLICATION, $slug)

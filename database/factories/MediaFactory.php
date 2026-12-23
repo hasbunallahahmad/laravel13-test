@@ -35,9 +35,9 @@ final class MediaFactory extends Factory
             'original_name' => fake()->words(
                 3,
                 true,
-            ) . '.' . $extension,
+            ).'.'.$extension,
 
-            'file_name' => $uuid . '.' . $extension,
+            'file_name' => $uuid.'.'.$extension,
 
             'disk' => 'public',
 
@@ -71,7 +71,7 @@ final class MediaFactory extends Factory
      */
     public function image(): static
     {
-        return $this->state(fn(): array => [
+        return $this->state(fn (): array => [
             'extension' => 'jpg',
             'mime_type' => 'image/jpeg',
             'metadata' => [
@@ -86,7 +86,7 @@ final class MediaFactory extends Factory
      */
     public function pdf(): static
     {
-        return $this->state(fn(): array => [
+        return $this->state(fn (): array => [
             'extension' => 'pdf',
             'mime_type' => 'application/pdf',
             'metadata' => [],

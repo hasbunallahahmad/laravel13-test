@@ -3,8 +3,8 @@
 declare(strict_types=1);
 
 use App\ContentBlocks\Data\HeroBlockData;
-use InvalidArgumentException;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 
 it('creates hero block data from a valid array', function (): void {
     $imageUuid = (string) Str::uuid();
@@ -47,24 +47,24 @@ it('converts hero block data back to array', function (): void {
 });
 
 it('requires title', function (): void {
-    expect(fn() => HeroBlockData::fromArray([]))
+    expect(fn () => HeroBlockData::fromArray([]))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('requires title to be a string', function (): void {
-    expect(fn() => HeroBlockData::fromArray([
+    expect(fn () => HeroBlockData::fromArray([
         'title' => ['invalid'],
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('does not allow empty title', function (): void {
-    expect(fn() => HeroBlockData::fromArray([
+    expect(fn () => HeroBlockData::fromArray([
         'title' => '   ',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('validates image UUID', function (): void {
-    expect(fn() => HeroBlockData::fromArray([
+    expect(fn () => HeroBlockData::fromArray([
         'title' => 'Hero',
         'image_uuid' => 'not-a-uuid',
     ]))->toThrow(InvalidArgumentException::class);
@@ -79,7 +79,7 @@ it('allows hero without image', function (): void {
 });
 
 it('validates alignment', function (): void {
-    expect(fn() => HeroBlockData::fromArray([
+    expect(fn () => HeroBlockData::fromArray([
         'title' => 'Hero',
         'alignment' => 'invalid',
     ]))->toThrow(InvalidArgumentException::class);
@@ -102,7 +102,7 @@ it('validates data explicitly', function (): void {
     ]);
 
     expect(
-        fn() => HeroBlockData::validate([])
+        fn () => HeroBlockData::validate([])
     )->toThrow(InvalidArgumentException::class);
 });
 

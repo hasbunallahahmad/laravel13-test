@@ -6,8 +6,8 @@ use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Models\Content;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
 
 test('content uses soft deletes', function () {
@@ -187,7 +187,7 @@ test('content uuid cannot be changed after creation', function () {
 
     $content->uuid = fake()->uuid();
 
-    expect(fn() => $content->save())
+    expect(fn () => $content->save())
         ->toThrow(LogicException::class);
 
     expect($content->fresh()->uuid)
@@ -216,7 +216,7 @@ test('content of type scope filters by content type', function () {
 });
 
 test('content fillable fields do not include internal identifiers', function () {
-    $content = new Content();
+    $content = new Content;
 
     expect($content->getFillable())
         ->not->toContain('id')

@@ -45,14 +45,14 @@ it('converts CTA block data back to array', function (): void {
 });
 
 it('requires title', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'button_text' => 'Kontak',
         'button_url' => '/kontak',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('requires title to be a string', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => ['invalid'],
         'button_text' => 'Kontak',
         'button_url' => '/kontak',
@@ -60,7 +60,7 @@ it('requires title to be a string', function (): void {
 });
 
 it('does not allow empty title', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => '   ',
         'button_text' => 'Kontak',
         'button_url' => '/kontak',
@@ -78,7 +78,7 @@ it('allows optional description', function (): void {
 });
 
 it('validates description', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'Hubungi Kami',
         'description' => ['invalid'],
         'button_text' => 'Kontak',
@@ -87,14 +87,14 @@ it('validates description', function (): void {
 });
 
 it('requires button text', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'Hubungi Kami',
         'button_url' => '/kontak',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('does not allow empty button text', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'Hubungi Kami',
         'button_text' => '   ',
         'button_url' => '/kontak',
@@ -102,14 +102,14 @@ it('does not allow empty button text', function (): void {
 });
 
 it('requires button URL', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'Hubungi Kami',
         'button_text' => 'Kontak',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('does not allow empty button URL', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'Hubungi Kami',
         'button_text' => 'Kontak',
         'button_url' => '   ',
@@ -117,7 +117,7 @@ it('does not allow empty button URL', function (): void {
 });
 
 it('validates button URL type', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'Hubungi Kami',
         'button_text' => 'Kontak',
         'button_url' => ['invalid'],
@@ -138,7 +138,7 @@ it('accepts supported alignments', function (): void {
 });
 
 it('rejects invalid alignment', function (): void {
-    expect(fn() => CtaBlockData::fromArray([
+    expect(fn () => CtaBlockData::fromArray([
         'title' => 'CTA',
         'button_text' => 'Klik',
         'button_url' => '/test',
@@ -154,7 +154,7 @@ it('validates data explicitly', function (): void {
     ]);
 
     expect(
-        fn() => CtaBlockData::validate([])
+        fn () => CtaBlockData::validate([])
     )->toThrow(InvalidArgumentException::class);
 });
 

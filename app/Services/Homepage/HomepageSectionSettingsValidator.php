@@ -18,7 +18,6 @@ final class HomepageSectionSettingsValidator
      * Untuk sementara, schema mengikuti default_settings pada Registry.
      * Key yang belum didefinisikan tidak diperbolehkan.
      *
-     * @param mixed $settings
      * @return array<string, mixed>
      */
     public function validate(string $sectionKey, mixed $settings): array

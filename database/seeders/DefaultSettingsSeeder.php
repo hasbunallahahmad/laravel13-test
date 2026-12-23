@@ -1,16 +1,50 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
-use App\Services\Settings\SettingsManager;
+use App\Models\Setting;
 use Illuminate\Database\Seeder;
 
 class DefaultSettingsSeeder extends Seeder
 {
     /**
-     * Seed the application's default settings.
+     * Register a default setting without overwriting
+     * values that have already been configured.
      */
-    public function run(SettingsManager $settings): void
+    private function register(
+        string $group,
+        string $key,
+        mixed $value,
+        string $type = 'string',
+        bool $isPublic = false,
+    ): void {
+        $setting = Setting::query()->firstOrNew([
+            'group' => $group,
+            'key' => $key,
+        ]);
+
+        // Hanya mengisi nilai untuk setting yang belum terdaftar.
+        if (! $setting->exists) {
+            // Urutan penting: type harus ditetapkan sebelum value.
+            $setting->type = $type;
+            $setting->value = $value;
+            $setting->is_public = $isPublic;
+
+            $setting->save();
+
+            return;
+        }
+
+        // Perbaiki tipe nullable lama tanpa mengubah nilainya.
+        if ($setting->type === 'null' && $type === 'string') {
+            $setting->type = 'string';
+            $setting->save();
+        }
+    }
+
+    public function run(): void
     {
         /*
         |--------------------------------------------------------------------------
@@ -18,27 +52,20 @@ class DefaultSettingsSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        $settings->set(
-            'general.site_name',
+        $this->register(
+            'general',
+            'site_name',
             'Dinas Arsip dan Perpustakaan Kota Semarang',
         );
 
-        $settings->set(
-            'general.site_description',
+        $this->register(
+            'general',
+            'site_description',
             'Website resmi Dinas Arsip dan Perpustakaan Kota Semarang',
         );
 
-        $settings->set(
-            'general.site_email',
-            null,
-            'null',
-        );
-
-        $settings->set(
-            'general.site_phone',
-            null,
-            'null',
-        );
+        $this->register('general', 'site_email', null);
+        $this->register('general', 'site_phone', null);
 
         /*
         |--------------------------------------------------------------------------
@@ -46,17 +73,8 @@ class DefaultSettingsSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        $settings->set(
-            'appearance.logo',
-            null,
-            'null',
-        );
-
-        $settings->set(
-            'appearance.favicon',
-            null,
-            'null',
-        );
+        $this->register('appearance', 'logo', null);
+        $this->register('appearance', 'favicon', null);
 
         /*
         |--------------------------------------------------------------------------
@@ -64,10 +82,54 @@ class DefaultSettingsSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        $settings->set(
-            'system.maintenance_mode',
+        $this->register(
+            'system',
+            'maintenance_mode',
             false,
             'boolean',
+        );
+
+        /*
+        |--------------------------------------------------------------------------
+        | Footer
+        |--------------------------------------------------------------------------
+        */
+
+        $this->register(
+            'footer',
+            'enabled',
+            true,
+            'boolean',
+            true,
+        );
+
+        $this->register(
+            'footer',
+            'description',
+            'Dinas Arsip dan Perpustakaan Kota Semarang berkomitmen meningkatkan budaya literasi dan pelestarian arsip.',
+            'string',
+            true,
+        );
+
+        $this->register('footer', 'address', null, 'string', true);
+        $this->register('footer', 'phone', null, 'string', true);
+        $this->register('footer', 'email', null, 'string', true);
+        $this->register('footer', 'service_hours', null, 'string', true);
+
+        $this->register(
+            'footer',
+            'copyright',
+            'Dinas Arsip dan Perpustakaan Kota Semarang',
+            'string',
+            true,
+        );
+
+        $this->register(
+            'footer',
+            'government_url',
+            'https://semarangkota.go.id',
+            'string',
+            true,
         );
 
         /*
@@ -76,25 +138,8 @@ class DefaultSettingsSeeder extends Seeder
         |--------------------------------------------------------------------------
         */
 
-        $settings->set(
-            'social.facebook',
-            null,
-            'null',
-            true,
-        );
-
-        $settings->set(
-            'social.instagram',
-            null,
-            'null',
-            true,
-        );
-
-        $settings->set(
-            'social.youtube',
-            null,
-            'null',
-            true,
-        );
+        $this->register('social', 'facebook', null, 'string', true);
+        $this->register('social', 'instagram', null, 'string', true);
+        $this->register('social', 'youtube', null, 'string', true);
     }
 }

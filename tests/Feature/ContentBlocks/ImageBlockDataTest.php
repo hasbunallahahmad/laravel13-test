@@ -43,33 +43,33 @@ it('converts image block data back to array', function (): void {
 });
 
 it('requires image UUID', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'alt' => 'Foto gedung',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('requires image UUID to be valid', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'image_uuid' => 'invalid-uuid',
         'alt' => 'Foto gedung',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('requires alt text', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'image_uuid' => (string) Str::uuid(),
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('requires alt text to be a string', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'image_uuid' => (string) Str::uuid(),
         'alt' => ['invalid'],
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('does not allow empty alt text', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'image_uuid' => (string) Str::uuid(),
         'alt' => '   ',
     ]))->toThrow(InvalidArgumentException::class);
@@ -88,7 +88,7 @@ it('allows optional caption and link URL', function (): void {
 });
 
 it('validates optional caption', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'image_uuid' => (string) Str::uuid(),
         'alt' => 'Foto',
         'caption' => ['invalid'],
@@ -96,7 +96,7 @@ it('validates optional caption', function (): void {
 });
 
 it('validates optional link URL', function (): void {
-    expect(fn() => ImageBlockData::fromArray([
+    expect(fn () => ImageBlockData::fromArray([
         'image_uuid' => (string) Str::uuid(),
         'alt' => 'Foto',
         'link_url' => ['invalid'],
@@ -110,7 +110,7 @@ it('validates data explicitly', function (): void {
     ]);
 
     expect(
-        fn() => ImageBlockData::validate([])
+        fn () => ImageBlockData::validate([])
     )->toThrow(InvalidArgumentException::class);
 });
 

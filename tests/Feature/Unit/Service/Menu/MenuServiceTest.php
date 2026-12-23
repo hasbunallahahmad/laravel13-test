@@ -124,8 +124,8 @@ test('menu service rejects circular parent relationship', function () {
         parentId: $menuB->id,
     );
 
-    expect(fn() => $service->update($menuA, $menuData))
-        ->toThrow(\DomainException::class);
+    expect(fn () => $service->update($menuA, $menuData))
+        ->toThrow(DomainException::class);
 });
 
 test('menu service rejects deep circular parent relationship', function () {
@@ -185,8 +185,8 @@ test('menu service rejects deep circular parent relationship', function () {
         parentId: $menuD->id,
     );
 
-    expect(fn() => $service->update($menuA, $menuData))
-        ->toThrow(\DomainException::class);
+    expect(fn () => $service->update($menuA, $menuData))
+        ->toThrow(DomainException::class);
 });
 
 test('menu service rejects soft deleted parent relationship', function () {
@@ -225,7 +225,7 @@ test('menu service rejects soft deleted parent relationship', function () {
         parentId: $parent->id,
     );
 
-    expect(fn() => $service->update($menu, $menuData))
+    expect(fn () => $service->update($menu, $menuData))
         ->toThrow(DomainException::class);
 });
 
@@ -255,7 +255,7 @@ test('menu service rejects soft deleted parent when creating menu', function () 
         parentId: $parent->id,
     );
 
-    expect(fn() => $service->create($menuData))
+    expect(fn () => $service->create($menuData))
         ->toThrow(DomainException::class);
 });
 
@@ -336,7 +336,7 @@ test('menu service rejects non existent parent when creating menu', function () 
         parentId: 999999,
     );
 
-    expect(fn() => $service->create($menuData))
+    expect(fn () => $service->create($menuData))
         ->toThrow(
             DomainException::class,
             'The selected parent menu does not exist or has been deleted.'
@@ -410,7 +410,7 @@ test('menu service rejects non existent parent when updating menu', function () 
         parentId: 999999,
     );
 
-    expect(fn() => $service->update($menu, $menuData))
+    expect(fn () => $service->update($menu, $menuData))
         ->toThrow(
             DomainException::class,
             'The selected parent menu does not exist or has been deleted.'
@@ -441,7 +441,7 @@ test('menu service rejects assigning menu as its own parent', function () {
         parentId: $menu->id,
     );
 
-    expect(fn() => $service->update($menu, $menuData))
+    expect(fn () => $service->update($menu, $menuData))
         ->toThrow(
             DomainException::class,
             'A menu cannot be assigned to one of its descendants.'

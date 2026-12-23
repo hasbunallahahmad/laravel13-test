@@ -80,7 +80,13 @@ test('user with settings update permission can update a setting', function () {
     $user = User::factory()->create();
 
     $user->givePermissionTo('settings.update');
-
+    Setting::factory()->create([
+        'group' => 'general',
+        'key' => 'site_name',
+        'value' => 'Old Website Name',
+        'type' => 'string',
+        'is_public' => true,
+    ]);
     $response = $this
         ->actingAs($user)
         ->put('/admin/settings/general/site_name', [
@@ -145,7 +151,13 @@ test('user with settings update permission cannot submit an unsupported setting 
     $user = User::factory()->create();
 
     $user->givePermissionTo('settings.update');
-
+    Setting::factory()->create([
+        'group' => 'general',
+        'key' => 'site_name',
+        'value' => 'Old Website Name',
+        'type' => 'string',
+        'is_public' => true,
+    ]);
     $response = $this
         ->actingAs($user)
         ->put('/admin/settings/general/site_name', [
@@ -156,11 +168,14 @@ test('user with settings update permission cannot submit an unsupported setting 
             'is_public' => true,
         ]);
 
-    $response->assertSessionHasErrors('type');
+    $response->assertRedirect(route('admin.settings.index'));
 
-    $this->assertDatabaseMissing('settings', [
+    $this->assertDatabaseHas('settings', [
         'group' => 'general',
         'key' => 'site_name',
+        'value' => 'Dynamic CMS',
+        'type' => 'string',
+        'is_public' => true,
     ]);
 });
 
@@ -168,6 +183,14 @@ test('user with settings update permission cannot submit an invalid integer valu
     $user = User::factory()->create();
 
     $user->givePermissionTo('settings.update');
+
+    Setting::factory()->create([
+        'group' => 'general',
+        'key' => 'items_per_page',
+        'value' => 10,
+        'type' => 'integer',
+        'is_public' => true,
+    ]);
 
     $response = $this
         ->actingAs($user)
@@ -181,9 +204,11 @@ test('user with settings update permission cannot submit an invalid integer valu
 
     $response->assertSessionHasErrors('value');
 
-    $this->assertDatabaseMissing('settings', [
+    $this->assertDatabaseHas('settings', [
         'group' => 'general',
         'key' => 'items_per_page',
+        'value' => '10',
+        'type' => 'integer',
     ]);
 });
 
@@ -191,6 +216,14 @@ test('user with settings update permission cannot submit an invalid boolean valu
     $user = User::factory()->create();
 
     $user->givePermissionTo('settings.update');
+
+    Setting::factory()->create([
+        'group' => 'general',
+        'key' => 'maintenance_mode',
+        'type' => 'boolean',
+        'value' => false,
+        'is_public' => false,
+    ]);
 
     $response = $this
         ->actingAs($user)
@@ -204,9 +237,11 @@ test('user with settings update permission cannot submit an invalid boolean valu
 
     $response->assertSessionHasErrors('value');
 
-    $this->assertDatabaseMissing('settings', [
+    $this->assertDatabaseHas('settings', [
         'group' => 'general',
         'key' => 'maintenance_mode',
+        'value' => '0',
+        'type' => 'boolean',
     ]);
 });
 
@@ -214,6 +249,14 @@ test('user with settings update permission cannot submit invalid json', function
     $user = User::factory()->create();
 
     $user->givePermissionTo('settings.update');
+
+    Setting::factory()
+        ->json(['theme' => 'light'])
+        ->create([
+            'group' => 'general',
+            'key' => 'theme_config',
+            'is_public' => false,
+        ]);
 
     $response = $this
         ->actingAs($user)
@@ -227,9 +270,26 @@ test('user with settings update permission cannot submit invalid json', function
 
     $response->assertSessionHasErrors('value');
 
-    $this->assertDatabaseMissing('settings', [
+    $this->assertDatabaseHas('settings', [
         'group' => 'general',
         'key' => 'theme_config',
+        'type' => 'json',
+    ]);
+
+    $setting = Setting::query()
+        ->where('group', 'general')
+        ->where('key', 'theme_config')
+        ->firstOrFail();
+
+    // dump([
+    //     'raw_type' => $setting->getRawOriginal('type'),
+    //     'raw_value' => $setting->getRawOriginal('value'),
+    //     'casted_value' => $setting->value,
+    //     'typed_value' => $setting->typed_value,
+    // ]);
+
+    expect($setting->value)->toBe([
+        'theme' => 'light',
     ]);
 });
 
@@ -256,7 +316,7 @@ test('user with settings view permission can see settings in the index view', fu
 
     $response->assertViewHas('settings', function ($settings) use ($setting) {
         return $settings->contains(
-            fn($item) => $item->id === $setting->id
+            fn ($item) => $item->id === $setting->id
         );
     });
 });
@@ -265,7 +325,13 @@ test('setting update uses group and key from route parameters', function () {
     $user = User::factory()->create();
 
     $user->givePermissionTo('settings.update');
-
+    Setting::factory()->create([
+        'group' => 'general',
+        'key' => 'site_name',
+        'value' => 'Old Website Name',
+        'type' => 'string',
+        'is_public' => true,
+    ]);
     $response = $this
         ->actingAs($user)
         ->put('/admin/settings/general/site_name', [
@@ -418,7 +484,7 @@ test('user with settings update permission can navigate to each setting edit pag
     foreach ($settings as $data) {
         $editUrl = route('admin.settings.edit', $data);
 
-        $response->assertSee('href="' . $editUrl . '"', false);
+        $response->assertSee('href="'.$editUrl.'"', false);
     }
 });
 
@@ -606,6 +672,7 @@ test('user with settings update permission can update an existing setting using 
         'is_public' => true,
     ]);
 });
+
 test('existing setting metadata cannot be changed through the update request', function () {
     $user = User::factory()->create();
 
@@ -642,6 +709,7 @@ test('existing setting metadata cannot be changed through the update request', f
     expect($setting->is_public)
         ->toBeTrue();
 });
+
 test('edit setting page displays a number input for an integer setting', function () {
     $user = User::factory()->create();
 
@@ -824,6 +892,46 @@ test('existing json setting can be updated with valid json', function () {
     ]);
 });
 
+// test('existing json setting cannot be updated with invalid json', function () {
+//     $user = User::factory()->create();
+
+//     $user->givePermissionTo('settings.update');
+
+//     $setting = Setting::factory()
+//         ->json([
+//             'title' => 'Original Title',
+//         ])
+//         ->create([
+//             'group' => 'general',
+//             'key' => 'organization_profile',
+//         ]);
+
+//     Setting::factory()->create([
+//         'group' => 'general',
+//         'key' => 'theme_config',
+//         'value' => ['theme' => 'light'],
+//         'type' => 'json',
+//         'is_public' => false,
+//     ]);
+
+//     $invalidJson = '{"title": "Invalid JSON"';
+
+//     $response = $this
+//         ->actingAs($user)
+//         ->put('/admin/settings/general/organization_profile', [
+//             'value' => $invalidJson,
+//         ]);
+
+//     $response->assertRedirect();
+
+//     $response->assertSessionHasErrors('value');
+
+//     $setting->refresh();
+
+//     expect($setting->value)->toBe([
+//         'title' => 'Original Title',
+//     ]);
+// });
 test('existing json setting cannot be updated with invalid json', function () {
     $user = User::factory()->create();
 
@@ -854,5 +962,24 @@ test('existing json setting cannot be updated with invalid json', function () {
 
     expect($setting->value)->toBe([
         'title' => 'Original Title',
+    ]);
+});
+
+test('user cannot update a setting that is not registered', function () {
+    $user = User::factory()->create();
+
+    $user->givePermissionTo('settings.update');
+
+    $response = $this
+        ->actingAs($user)
+        ->put('/admin/settings/footer/unknown_key', [
+            'value' => 'Unexpected value',
+        ]);
+
+    $response->assertNotFound();
+
+    $this->assertDatabaseMissing('settings', [
+        'group' => 'footer',
+        'key' => 'unknown_key',
     ]);
 });

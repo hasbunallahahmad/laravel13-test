@@ -5,8 +5,9 @@ declare(strict_types=1);
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Models\Content;
+use Tests\TestCase;
 
-uses(Tests\TestCase::class);
+uses(TestCase::class);
 
 test('published scope excludes content scheduled for a future publication date', function () {
     $content = Content::factory()->create([

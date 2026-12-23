@@ -28,8 +28,8 @@ final class MenuService
         if (
             $menu->location !== $data->location
             && Menu::query()
-            ->whereIn('id', $this->getDescendantIds($menu))
-            ->exists()
+                ->whereIn('id', $this->getDescendantIds($menu))
+                ->exists()
         ) {
             throw new DomainException(
                 'Lokasi menu tidak dapat diubah selama masih memiliki submenu. Pindahkan atau hapus hubungan submenu terlebih dahulu.',
@@ -85,7 +85,7 @@ final class MenuService
             }
 
             $childrenIds = $children
-                ->map(static fn(mixed $id): int => (int) $id)
+                ->map(static fn (mixed $id): int => (int) $id)
                 ->all();
 
             $descendantIds = [

@@ -1,67 +1,79 @@
 <ul data-menu-level="{{ $level }}">
     @foreach ($menus as $menu)
-        <li @class(['menu-item', 'has-parent' => $menu->parent_id !== null])
-            @if ($menu->parent_id !== null) data-parent-id="{{ $menu->parent_id }}" @endif>
-            <div class="grid gap-4 border-b border-zinc-100 px-5 py-4 transition hover:bg-zinc-50 dark:border-zinc-800 dark:hover:bg-zinc-800/50 md:grid-cols-[minmax(0,1fr)_120px_120px_80px_180px]"
-                @if ($level > 0) style="padding-left: {{ $level * 2 + 1.25 }}rem;" @endif>
-                {{-- Menu --}}
-                <div class="min-w-0">
-                    <div class="flex items-center gap-3">
+        <li @class(['menu-item', 'has-parent' => $menu->parent_id !== null]) data-sort-order="{{ $menu->sort_order }}" @if ($menu->parent_id !== null) data-parent-id="{{ $menu->parent_id }}" @endif>
+            <div
+                class="grid gap-3 border-b border-zinc-100 px-5 py-4 transition-colors last:border-b-0 hover:bg-zinc-50/80 dark:border-zinc-800 dark:hover:bg-zinc-800/40 md:grid-cols-[minmax(0,1fr)_100px_120px_64px_160px] md:items-center md:gap-4">
+                {{-- Menu information --}}
+                <div class="min-w-0" @if ($level > 0) style="padding-left: {{ $level * 1.5 }}rem;" @endif>
+                    <div class="flex min-w-0 items-center gap-3">
                         @if ($level > 0)
                             <span class="shrink-0 text-zinc-300 dark:text-zinc-600" aria-hidden="true">
-                                └─
+                                └
                             </span>
                         @endif
 
                         <div
-                            class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                            class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                             @if ($menu->icon)
-                                <span class="text-xs font-medium">
+                                <span class="max-w-full truncate px-1 text-xs font-medium">
                                     {{ $menu->icon }}
                                 </span>
                             @else
-                                <span class="text-xs">☰</span>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                                </svg>
                             @endif
                         </div>
 
                         <div class="min-w-0">
-                            <div class="truncate text-sm font-semibold text-zinc-900 dark:text-white">
+                            <p class="truncate text-sm font-semibold text-zinc-900 dark:text-white">
                                 {{ $menu->label }}
-                            </div>
+                            </p>
 
-                            <div class="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
+                            <p class="mt-0.5 truncate text-xs text-zinc-500 dark:text-zinc-400">
                                 {{ $menu->name }}
-                            </div>
+                            </p>
                         </div>
                     </div>
 
-                    {{-- Detail --}}
-                    <div class="mt-3 space-y-1 text-xs text-zinc-500 dark:text-zinc-400">
-                        <div>
+                    {{-- Menu details --}}
+                    <div class="mt-2.5 space-y-1 pl-12 text-xs">
+                        <p class="break-all text-zinc-500 dark:text-zinc-400">
                             <span class="font-medium text-zinc-600 dark:text-zinc-300">
-                                Route:
+                                Tujuan:
                             </span>
 
-                            {{ $menu->route_name ?? $menu->url }}
-                        </div>
+                            {{ $menu->route_name ?? ($menu->url ?? 'Tidak ditentukan') }}
+                        </p>
 
-                        <div>
+                        <p class="text-zinc-500 dark:text-zinc-400">
                             <span class="font-medium text-zinc-600 dark:text-zinc-300">
                                 Target:
                             </span>
 
-                            {{ $menu->target }}
-                        </div>
+                            {{ $menu->target ?: '_self' }}
+                        </p>
                     </div>
                 </div>
 
                 {{-- Type --}}
-                <div class="text-sm text-zinc-600 dark:text-zinc-300">
-                    {{ $menu->type }}
+                <div class="flex items-center justify-between gap-3 md:block">
+                    <span class="text-xs font-medium text-zinc-500 md:hidden dark:text-zinc-400">
+                        Tipe
+                    </span>
+
+                    <span
+                        class="inline-flex w-fit items-center rounded-md border border-zinc-200 bg-white px-2 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        {{ $menu->type }}
+                    </span>
                 </div>
 
                 {{-- Status --}}
-                <div>
+                <div class="flex items-center justify-between gap-3 md:block">
+                    <span class="text-xs font-medium text-zinc-500 md:hidden dark:text-zinc-400">
+                        Status
+                    </span>
+
                     <span @class([
                         'inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium',
                         'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400' =>
@@ -79,49 +91,60 @@
                 </div>
 
                 {{-- Sort order --}}
-                <div class="text-sm font-medium text-zinc-600 dark:text-zinc-300">
-                    <span data-sort-order="{{ $menu->sort_order }}">
+                <div class="flex items-center justify-between gap-3 md:block">
+                    <span class="text-xs font-medium text-zinc-500 md:hidden dark:text-zinc-400">
+                        Urutan
+                    </span>
+
+                    <span class="text-sm font-medium tabular-nums text-zinc-600 dark:text-zinc-300">
                         {{ $menu->sort_order }}
                     </span>
                 </div>
 
                 {{-- Actions --}}
-                <div class="flex items-center justify-start gap-2 md:justify-end">
-                    @if ($menu->trashed())
-                        @can('menus.restore')
-                            <form action="{{ route('admin.menus.restore', $menu) }}" method="POST">
-                                @csrf
+                <div class="flex items-center justify-between gap-3 border-t border-zinc-100 pt-3 md:justify-end md:border-0 md:pt-0 dark:border-zinc-800">
+                    <span class="text-xs font-medium text-zinc-500 md:hidden dark:text-zinc-400">
+                        Tindakan
+                    </span>
 
-                                <button type="submit"
-                                    class="inline-flex items-center rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
-                                    Restore
-                                </button>
-                            </form>
-                        @endcan
-                    @else
-                        @can('menus.update')
-                            <a href="{{ route('admin.menus.edit', $menu) }}"
-                                class="inline-flex items-center rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800">
-                                Edit
-                            </a>
-                        @endcan
+                    <div class="flex items-center gap-2">
+                        @if ($menu->trashed())
+                            @can('menus.restore')
+                                <form action="{{ route('admin.menus.restore', $menu) }}" method="POST">
+                                    @csrf
+                                    @method('PATCH')
 
-                        @can('menus.delete')
-                            <form action="{{ route('admin.menus.destroy', $menu) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
+                                    <button type="submit"
+                                        class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                                        Pulihkan
+                                    </button>
+                                </form>
+                            @endcan
+                        @else
+                            @can('menus.update')
+                                <a href="{{ route('admin.menus.edit', $menu) }}"
+                                    class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-zinc-500/30 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
+                                    Edit
+                                </a>
+                            @endcan
 
-                                <button type="submit"
-                                    class="inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10">
-                                    Delete
-                                </button>
-                            </form>
-                        @endcan
-                    @endif
+                            @can('menus.delete')
+                                <form action="{{ route('admin.menus.destroy', $menu) }}" method="POST" onsubmit="return confirm('Menu ini akan dipindahkan ke tempat sampah. Lanjutkan?');">
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit"
+                                        class="inline-flex items-center justify-center rounded-lg px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500/30 dark:text-red-400 dark:hover:bg-red-500/10">
+                                        Hapus
+                                    </button>
+                                </form>
+                            @endcan
+                        @endif
+                    </div>
                 </div>
             </div>
 
-            {{-- Children --}}
+            {{-- Child menus --}}
             @if ($menu->children->isNotEmpty())
                 @include('admin.menus._tree', [
                     'menus' => $menu->children,

@@ -7,10 +7,9 @@
                 Perbarui informasi, lokasi, dan struktur menu navigasi.
             </flux:subheading>
         </div>
-
         <form method="POST" action="{{ route('admin.menus.update', $menu) }}" data-menu-form>
             @csrf
-            @method('PUT')
+            @method('PATCH')
 
             <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
 

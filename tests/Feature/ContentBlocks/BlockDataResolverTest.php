@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 it('resolves hero block data', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     $data = $resolver->resolveData(
         ContentBlockType::HERO,
@@ -33,7 +33,7 @@ it('resolves hero block data', function (): void {
 });
 
 it('resolves text block data', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     $data = $resolver->resolveData(
         ContentBlockType::TEXT,
@@ -49,7 +49,7 @@ it('resolves text block data', function (): void {
 });
 
 it('resolves image block data', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     $imageUuid = (string) Str::uuid();
 
@@ -68,7 +68,7 @@ it('resolves image block data', function (): void {
 });
 
 it('resolves gallery block data', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     $imageUuid = (string) Str::uuid();
 
@@ -89,7 +89,7 @@ it('resolves gallery block data', function (): void {
 });
 
 it('resolves CTA block data', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     $data = $resolver->resolveData(
         ContentBlockType::CTA,
@@ -116,7 +116,7 @@ it('resolves data from a content block model', function (): void {
         ],
     ]);
 
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     $data = $resolver->resolve($block);
 
@@ -127,7 +127,7 @@ it('resolves data from a content block model', function (): void {
 });
 
 it('returns the registered data class', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
     expect($resolver->dataClass(ContentBlockType::HERO))
         ->toBe(HeroBlockData::class);
@@ -146,45 +146,45 @@ it('returns the registered data class', function (): void {
 });
 
 it('passes invalid block data validation to the data object', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
-    expect(fn() => $resolver->resolveData(
+    expect(fn () => $resolver->resolveData(
         ContentBlockType::TEXT,
         [],
     ))->toThrow(InvalidArgumentException::class);
 });
 
 it('passes invalid hero data validation to the data object', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
-    expect(fn() => $resolver->resolveData(
+    expect(fn () => $resolver->resolveData(
         ContentBlockType::HERO,
         [],
     ))->toThrow(InvalidArgumentException::class);
 });
 
 it('passes invalid image data validation to the data object', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
-    expect(fn() => $resolver->resolveData(
+    expect(fn () => $resolver->resolveData(
         ContentBlockType::IMAGE,
         [],
     ))->toThrow(InvalidArgumentException::class);
 });
 
 it('passes invalid gallery data validation to the data object', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
-    expect(fn() => $resolver->resolveData(
+    expect(fn () => $resolver->resolveData(
         ContentBlockType::GALLERY,
         [],
     ))->toThrow(InvalidArgumentException::class);
 });
 
 it('passes invalid CTA data validation to the data object', function (): void {
-    $resolver = new BlockDataResolver();
+    $resolver = new BlockDataResolver;
 
-    expect(fn() => $resolver->resolveData(
+    expect(fn () => $resolver->resolveData(
         ContentBlockType::CTA,
         [],
     ))->toThrow(InvalidArgumentException::class);

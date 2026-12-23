@@ -679,11 +679,23 @@ select:focus[data-flux-control] {
    ========================================================= */
 
 .public-header {
-    position: relative;
+    /* position: relative;
     z-index: 50;
 
     border-bottom: 1px solid #e4e4e7;
-    background: rgba(255, 255, 255, 0.96);
+    background: rgba(255, 255, 255, 0.96); */
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    background: rgb(255 255 255 / 96%);
+
+    border-bottom: 1px solid rgb(18 59 50 / 12%);
+
+    box-shadow: 0 3px 12px rgb(0 0 0 / 5%);
+
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
 }
 
 .public-header-inner {
@@ -928,25 +940,6 @@ select:focus[data-flux-control] {
     gap: 0.875rem;
 }
 
-.public-footer-logo {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    width: 2.75rem;
-    height: 2.75rem;
-
-    flex: 0 0 auto;
-
-    border-radius: 0.625rem;
-
-    background: #166534;
-
-    color: white;
-
-    font-weight: 800;
-}
-
 .public-footer-title {
     color: white;
 
@@ -957,7 +950,7 @@ select:focus[data-flux-control] {
 .public-footer-subtitle {
     margin-top: 0.25rem;
 
-    color: #a1a1aa;
+    color: #b9b9bb;
 
     font-size: 0.8125rem;
 }
@@ -1240,19 +1233,6 @@ select:focus[data-flux-control] {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
     }
-}
-
-/* =========================================================
-   PUBLIC HOMEPAGE
-   ========================================================= */
-
-.public-home-hero {
-    position: relative;
-    overflow: hidden;
-
-    background: linear-gradient(115deg, #f0fdf4 0%, #ffffff 55%, #ecfdf5 100%);
-
-    border-bottom: 1px solid #e4e4e7;
 }
 
 .public-home-hero-inner {
@@ -2455,7 +2435,7 @@ select:focus[data-flux-control] {
    CULTURAL IDENTITY — HERO
    ========================================================= */
 
-.public-site .public-home-hero {
+/* .public-site .public-home-hero {
     position: relative;
     isolation: isolate;
     border-bottom: 0;
@@ -2471,6 +2451,13 @@ select:focus[data-flux-control] {
             var(--public-paper) 58%,
             #e9eee7
         );
+} */
+.public-site .public-home-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-bottom: 1px solid var(--public-line);
+    background: #ffffff;
 }
 
 .public-site .public-home-hero::before {
@@ -2557,7 +2544,7 @@ select:focus[data-flux-control] {
    HOMEPAGE HERO - CULTURAL IDENTITY
    ========================================================= */
 
-.public-site .public-home-hero {
+/* .public-site .public-home-hero {
     position: relative;
     overflow: hidden;
     background:
@@ -2573,7 +2560,7 @@ select:focus[data-flux-control] {
             #eee9dc 100%
         );
     border-bottom: 1px solid var(--public-line);
-}
+} */
 
 .public-site .public-home-hero-inner {
     min-height: 35rem;
@@ -2803,12 +2790,6 @@ select:focus[data-flux-control] {
    HERO - SEMARANG PANORAMA BACKGROUND
    ========================================= */
 
-.public-site .public-home-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-}
-
 .public-site .public-home-hero-background {
     position: absolute;
     inset: 0;
@@ -2823,9 +2804,10 @@ select:focus[data-flux-control] {
     bottom: 0;
     width: 100%;
     height: auto;
-    opacity: 0.4;
+    opacity: 0.42;
     object-fit: contain;
     object-position: bottom center;
+    z-index: 0;
 }
 
 .public-site .public-home-hero-inner {
@@ -2838,7 +2820,7 @@ select:focus[data-flux-control] {
         width: 150%;
         max-width: none;
         right: -25%;
-        opacity: 0.24;
+        opacity: 0.14;
     }
 }
 
@@ -4031,8 +4013,8 @@ select:focus[data-flux-control] {
     height: 58px;
     place-items: center;
     color: #fff;
-    background: linear-gradient(145deg, #315b43, #1f4030);
-    border-radius: 16px;
+    /* background: linear-gradient(145deg, #315b43, #1f4030); */
+    /* border-radius: 16px; */
 }
 
 .public-external-service-icon svg {
@@ -4222,4 +4204,424 @@ select:focus[data-flux-control] {
         width: 100%;
         justify-content: center;
     }
+}
+
+/* =========================================================
+   FOOTER — CULTURAL SEMARANG
+   ========================================================= */
+
+.public-footer {
+    position: relative;
+    overflow: hidden;
+
+    margin-top: 4rem;
+    border-top: 3px solid #c6a15b;
+
+    color: #e8e6dc;
+
+    background-color: #123b32;
+    background-image:
+        radial-gradient(
+            circle at 12% 20%,
+            rgb(198 161 91 / 9%) 0 2px,
+            transparent 2.5px
+        ),
+        radial-gradient(
+            circle at 88% 75%,
+            rgb(198 161 91 / 7%) 0 2px,
+            transparent 2.5px
+        ),
+        linear-gradient(135deg, rgb(255 255 255 / 2%), transparent 55%);
+
+    background-size:
+        28px 28px,
+        36px 36px,
+        100% 100%;
+}
+
+.public-footer-grid {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.6fr)
+        repeat(3, minmax(0, 1fr));
+
+    gap: 2.25rem;
+
+    padding-block: 3.5rem;
+}
+
+/* Identitas instansi */
+
+.public-footer-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+
+    min-width: 0;
+}
+
+.public-footer-brand-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    color: inherit;
+    text-decoration: none;
+}
+
+.public-footer-logo {
+    display: block;
+
+    width: 4rem;
+    height: 4rem;
+
+    flex: 0 0 4rem;
+
+    object-fit: contain;
+}
+
+.public-footer-title {
+    margin: 0;
+
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.public-footer-subtitle {
+    margin: 0.25rem 0 0;
+
+    color: #d6bd83;
+    font-size: 0.85rem;
+}
+
+.public-footer-description {
+    max-width: 25rem;
+    margin: 0;
+
+    color: #c6d2ca;
+    font-size: 0.82rem;
+    line-height: 1.8;
+}
+
+/* Kelompok navigasi */
+
+.public-footer-column {
+    min-width: 0;
+}
+
+.public-footer-heading {
+    position: relative;
+
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.7rem;
+
+    color: #e4c47d;
+    font-size: 0.8rem;
+    font-weight: 700;
+
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+}
+
+.public-footer-heading::after {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+
+    width: 2rem;
+    height: 2px;
+
+    background: #bd7955;
+    content: "";
+}
+
+.public-footer-list {
+    display: grid;
+    gap: 0.75rem;
+
+    padding: 0;
+    margin: 0;
+
+    list-style: none;
+}
+
+.public-footer-list a {
+    display: inline-block;
+
+    color: #c6d2ca;
+    font-size: 0.8rem;
+    line-height: 1.5;
+
+    text-decoration: none;
+
+    transition:
+        color 180ms ease,
+        transform 180ms ease;
+}
+
+.public-footer-list a:hover {
+    color: #f0d69b;
+    transform: translateX(3px);
+}
+
+/* Copyright */
+
+.public-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 1rem;
+
+    border-top: 1px solid rgb(228 196 125 / 22%);
+    padding-block: 1.25rem;
+
+    color: #aebdb3;
+    font-size: 0.72rem;
+}
+
+.public-footer-bottom p {
+    margin: 0;
+}
+
+.public-footer-bottom a {
+    color: #e4c47d;
+    text-decoration: none;
+}
+
+.public-footer-bottom a:hover {
+    color: #fff;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+    .public-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5rem 2rem;
+    }
+
+    .public-footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+    .public-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+
+        padding-block: 2.5rem;
+    }
+
+    .public-footer-brand {
+        grid-column: auto;
+    }
+
+    .public-footer-bottom {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+}
+
+/* =========================================================
+   PUBLIC TYPOGRAPHY — READABILITY IMPROVEMENT
+   ========================================================= */
+
+/* Navigasi utama */
+.public-nav-link {
+    font-size: 0.9375rem;
+}
+
+.public-dropdown-link {
+    font-size: 0.875rem;
+}
+
+/* Identitas Header */
+.public-brand-government {
+    font-size: 0.75rem;
+}
+
+.public-brand-name {
+    font-size: 1.0625rem;
+}
+
+.public-brand-city {
+    font-size: 0.8125rem;
+}
+
+/* Teks pendamping dan label section */
+.public-eyebrow {
+    font-size: 0.8125rem;
+}
+
+/* Judul section */
+.public-section-title {
+    font-size: clamp(1.75rem, 2.5vw, 2.125rem);
+    line-height: 1.25;
+}
+
+/* Link menuju halaman lainnya */
+.public-section-link {
+    font-size: 0.875rem;
+}
+
+/* Footer */
+.public-footer-title {
+    font-size: 1.0625rem;
+}
+
+.public-footer-subtitle {
+    font-size: 0.9375rem;
+}
+
+.public-footer-description {
+    font-size: 0.9375rem;
+    line-height: 1.8;
+}
+
+.public-footer-heading {
+    font-size: 0.875rem;
+}
+
+.public-footer-list a {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.public-footer-bottom {
+    font-size: 0.8125rem;
+}
+
+/* Navigasi mobile */
+.public-mobile-menu-item > a,
+.public-mobile-menu-item > span {
+    font-size: 1rem;
+}
+
+.public-mobile-children a,
+.public-mobile-children span {
+    font-size: 0.9375rem;
+}
+
+/* Mobile typography */
+@media (max-width: 640px) {
+    .public-brand-government {
+        font-size: 0.625rem;
+    }
+
+    .public-brand-name {
+        font-size: 0.9375rem;
+    }
+
+    .public-brand-city {
+        font-size: 0.75rem;
+    }
+
+    .public-section-title {
+        font-size: 1.625rem;
+    }
+
+    .public-footer-title {
+        font-size: 1rem;
+    }
+
+    .public-footer-description {
+        font-size: 0.875rem;
+    }
+
+    .public-footer-list a {
+        font-size: 0.9375rem;
+    }
+
+    .public-footer-bottom {
+        font-size: 0.75rem;
+    }
+}
+
+/* =========================================================
+   STICKY HEADER — NAVIGATION TYPOGRAPHY
+   ========================================================= */
+
+/* Menu utama desktop */
+.public-navigation {
+    gap: 0.25rem;
+}
+
+.public-nav-link {
+    min-height: 5.5rem;
+    padding-inline: 0.9rem;
+
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    white-space: nowrap;
+}
+
+.public-nav-chevron {
+    font-size: 1rem;
+}
+
+/* Dropdown */
+.public-dropdown {
+    min-width: 16rem;
+}
+
+.public-dropdown-link {
+    padding: 0.8rem 1rem;
+
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* Mobile navigation */
+.public-mobile-menu-item > a,
+.public-mobile-menu-item > span {
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+
+.public-mobile-children a,
+.public-mobile-children span {
+    font-size: 1rem;
+}
+
+/* =========================================================
+   FINAL OVERRIDE — MAIN HEADER NAVIGATION
+   ========================================================= */
+
+.public-site .public-navigation {
+    gap: 0.375rem;
+}
+
+.public-site .public-nav-link {
+    min-height: 6rem;
+    padding-inline: 0.9rem;
+
+    color: var(--public-ink);
+
+    font-size: 1;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0;
+
+    white-space: nowrap;
+}
+
+.public-site .public-nav-link:hover,
+.public-site .public-nav-group:hover > .public-nav-link {
+    color: var(--public-terracotta);
+}
+
+.public-site .public-nav-chevron {
+    font-size: 1rem;
 }

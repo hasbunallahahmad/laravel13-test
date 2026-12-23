@@ -43,7 +43,8 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, SoftDeletes, HasRoles;
+    use HasFactory, HasRoles, Notifiable, SoftDeletes;
+
     protected static function booted(): void
     {
         static::creating(function (User $user): void {
@@ -76,7 +77,7 @@ class User extends Authenticatable
 
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1)
-            . Str::substr($initials, -1)
+            .Str::substr($initials, -1)
             : $initials;
     }
 

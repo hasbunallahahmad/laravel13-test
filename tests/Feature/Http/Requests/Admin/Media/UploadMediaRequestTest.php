@@ -6,9 +6,9 @@ use App\Http\Requests\Admin\Media\UploadMediaRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 
-function validateUploadMediaRequest(array $data): \Illuminate\Contracts\Validation\Validator
+function validateUploadMediaRequest(array $data): Illuminate\Contracts\Validation\Validator
 {
-    $request = new UploadMediaRequest();
+    $request = new UploadMediaRequest;
 
     return Validator::make(
         $data,
@@ -276,7 +276,7 @@ test('request transforms validated data into media upload data', function () {
 
     $request->files->set('file', $file);
 
-    $validator = \Illuminate\Support\Facades\Validator::make(
+    $validator = Validator::make(
         $request->all(),
         $request->rules(),
         $request->messages(),
