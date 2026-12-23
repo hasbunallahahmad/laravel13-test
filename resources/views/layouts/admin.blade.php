@@ -15,41 +15,74 @@
             <flux:sidebar.collapse class="lg:hidden" />
         </flux:sidebar.header>
 
+
         <flux:sidebar.nav class="px-2 py-3">
-            <flux:sidebar.group :heading="__('Administration')" class="grid">
 
-                @can('dashboard.view')
-                    <flux:sidebar.item icon="layout-grid" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
-                    </flux:sidebar.item>
-                @endcan
+            {{-- Dashboard --}}
+            @can('dashboard.view')
+                <flux:sidebar.item icon="layout-grid" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
+                    {{ __('Dashboard') }}
+                </flux:sidebar.item>
+            @endcan
 
-                @can('content.view')
-                    <flux:sidebar.item icon="document-text" :href="route('admin.contents.index')" :current="request()->routeIs('admin.contents.*')" wire:navigate>
-                        {{ __('Content') }}
-                    </flux:sidebar.item>
-                @endcan
+            {{-- Konten --}}
+            @canany(['content.view'])
+                <flux:sidebar.group heading="Konten" expandable :expanded="request()->routeIs('admin.contents.*')" class="grid">
+                    @can('content.view')
+                        <flux:sidebar.item icon="document-text" :href="route('admin.contents.index')" :current="request()->routeIs('admin.contents.*')" wire:navigate>
+                            Konten
+                        </flux:sidebar.item>
+                    @endcan
+                </flux:sidebar.group>
+            @endcanany
 
-                @can('media.view')
-                    <flux:sidebar.item icon="photo" :href="route('admin.media.index')" :current="request()->routeIs('admin.media.*')" wire:navigate>
-                        {{ __('Media') }}
-                    </flux:sidebar.item>
-                @endcan
+            {{-- Tampilan dan Situs --}}
+            @canany(['menus.view', 'homepage-ctas.view', 'settings.view'])
+                <flux:sidebar.group heading="Tampilan dan Situs" expandable :expanded="request()->routeIs('admin.menus.*', 'admin.homepage-ctas.*', 'admin.settings.*')" class="grid">
+                    @can('menus.view')
+                        <flux:sidebar.item icon="bars-3" :href="route('admin.menus.index')" :current="request()->routeIs('admin.menus.*')" wire:navigate>
+                            Menu Navigasi
+                        </flux:sidebar.item>
+                    @endcan
 
-                @can('menus.view')
-                    <flux:sidebar.item icon="bars-3" :href="route('admin.menus.index')" :current="request()->routeIs('admin.menus.*')" wire:navigate>
-                        {{ __('Menu') }}
-                    </flux:sidebar.item>
-                @endcan
+                    @can('homepage-ctas.view')
+                        <flux:sidebar.item icon="megaphone" :href="route('admin.homepage-ctas.index')" :current="request()->routeIs('admin.homepage-ctas.*')" wire:navigate>
+                            CTA Beranda
+                        </flux:sidebar.item>
+                    @endcan
 
-                @can('settings.view')
-                    <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings.index')" :current="request()->routeIs('admin.settings.*')" wire:navigate>
-                        {{ __('Settings') }}
-                    </flux:sidebar.item>
-                @endcan
+                    @can('settings.view')
+                        <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.settings.index')" :current="request()->routeIs('admin.settings.*')" wire:navigate>
+                            Pengaturan Situs
+                        </flux:sidebar.item>
+                    @endcan
+                </flux:sidebar.group>
+            @endcanany
 
-            </flux:sidebar.group>
+            {{-- Media --}}
+            @canany(['media.view'])
+                <flux:sidebar.group heading="Media" expandable :expanded="request()->routeIs('admin.media.*')" class="grid">
+                    @can('media.view')
+                        <flux:sidebar.item icon="photo" :href="route('admin.media.index')" :current="request()->routeIs('admin.media.*')" wire:navigate>
+                            Pustaka Media
+                        </flux:sidebar.item>
+                    @endcan
+                </flux:sidebar.group>
+            @endcanany
+
+            {{-- Pengguna dan Akses --}}
+            @canany(['users.view'])
+                <flux:sidebar.group heading="Pengguna dan Akses" expandable :expanded="request()->routeIs('admin.users.*')" class="grid">
+                    @can('users.view')
+                        <flux:sidebar.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')" wire:navigate>
+                            Pengguna
+                        </flux:sidebar.item>
+                    @endcan
+                </flux:sidebar.group>
+            @endcanany
+
         </flux:sidebar.nav>
+
 
         <flux:spacer />
 

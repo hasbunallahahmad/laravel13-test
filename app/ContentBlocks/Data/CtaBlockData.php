@@ -26,7 +26,7 @@ final readonly class CtaBlockData implements BlockDataContract
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function validate(array $data): void
     {
@@ -107,7 +107,7 @@ final readonly class CtaBlockData implements BlockDataContract
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): static
     {

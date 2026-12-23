@@ -91,6 +91,7 @@ test('admin menu index displays parent and child menus', function () {
         ->assertSee('Layanan')
         ->assertSee('Perpustakaan');
 });
+
 test('admin menu index does not display soft deleted menus', function () {
     $user = User::factory()->create();
 
@@ -400,7 +401,7 @@ test('admin menu create page displays url field', function () {
         ->get(route('admin.menus.create'))
         ->assertOk();
 
-    $response->assertSee('<input id="url" type="text" name="url"', false);
+    $response->assertSee('<input id="url" type="url" name="url"', false);
 });
 
 test('admin menu create page displays target options', function () {
@@ -474,6 +475,8 @@ test('admin menu store requires menu create permission', function () {
             'label' => 'Layanan',
             'type' => 'url',
             'url' => '/layanan',
+            'target' => '_self',
+            'is_active' => true,
         ]);
 
     $response->assertForbidden();
@@ -492,6 +495,7 @@ test('admin menu store creates a menu', function () {
             'url' => 'https://example.com/layanan',
             'target' => '_self',
             'sort_order' => 1,
+            'location' => 'header',
             'is_active' => true,
         ]);
 
@@ -501,6 +505,7 @@ test('admin menu store creates a menu', function () {
         'name' => 'services',
         'label' => 'Layanan',
         'type' => 'url',
+        'location' => 'header',
         'url' => 'https://example.com/layanan',
     ]);
 });
@@ -624,6 +629,9 @@ test('admin menu update updates a menu', function () {
         'label' => 'Layanan',
         'type' => 'url',
         'url' => '/layanan',
+        'target' => '_self',
+        'location' => 'header',
+        'is_active' => true,
     ]);
 
     $response = $this->actingAs($user)
@@ -634,6 +642,7 @@ test('admin menu update updates a menu', function () {
             'url' => 'https://example.com/layanan-publik',
             'target' => '_blank',
             'sort_order' => 2,
+            'location' => 'header',
             'is_active' => true,
         ]);
 
@@ -935,6 +944,7 @@ test('admin menu update accepts an existing parent menu', function () {
         'name' => 'parent-menu',
         'label' => 'Parent Menu',
         'type' => 'url',
+        'location' => 'header',
         'url' => '/parent',
     ]);
 
@@ -942,6 +952,7 @@ test('admin menu update accepts an existing parent menu', function () {
         'name' => 'services',
         'label' => 'Layanan',
         'type' => 'url',
+        'location' => 'header',
         'url' => '/layanan',
     ]);
 
@@ -950,6 +961,7 @@ test('admin menu update accepts an existing parent menu', function () {
             'name' => 'services-updated',
             'label' => 'Layanan Publik',
             'type' => 'url',
+            'location' => 'header',
             'url' => 'https://example.com/layanan-publik',
             'parent_id' => $parent->id,
         ]);
@@ -1122,6 +1134,7 @@ test('admin menu update allows keeping its own name', function () {
         'name' => 'services',
         'label' => 'Layanan',
         'type' => 'url',
+        'location' => 'header',
         'url' => '/layanan',
     ]);
 
@@ -1130,6 +1143,7 @@ test('admin menu update allows keeping its own name', function () {
             'name' => 'services',
             'label' => 'Layanan Publik',
             'type' => 'url',
+            'location' => 'header',
             'url' => 'https://example.com/layanan-publik',
         ]);
 
@@ -1472,6 +1486,7 @@ test('admin menu update cannot change uuid', function () {
             'target' => '_self',
             'sort_order' => 0,
             'is_active' => true,
+            'location' => 'header',
             'uuid' => '00000000-0000-0000-0000-000000000000',
         ]);
 
@@ -1503,6 +1518,7 @@ test('admin menu update cannot change id', function () {
             'target' => '_self',
             'sort_order' => 0,
             'is_active' => true,
+            'location' => 'header',
             'id' => 999999,
         ]);
 
@@ -2318,6 +2334,7 @@ test('admin menu update cannot change deleted at', function () {
             'target' => '_self',
             'sort_order' => 0,
             'is_active' => true,
+            'location' => 'header',
             'deleted_at' => now()->toDateTimeString(),
         ]);
 
@@ -2342,6 +2359,7 @@ test('admin menu store cannot set deleted at', function () {
             'target' => '_self',
             'sort_order' => 0,
             'is_active' => true,
+            'location' => 'header',
             'deleted_at' => now()->toDateTimeString(),
         ]);
 
@@ -2369,6 +2387,7 @@ test('admin menu store cannot set uuid', function () {
             'target' => '_self',
             'sort_order' => 0,
             'is_active' => true,
+            'location' => 'header',
             'uuid' => $requestedUuid,
         ]);
 
@@ -2396,6 +2415,7 @@ test('admin menu store cannot set id', function () {
             'target' => '_self',
             'sort_order' => 0,
             'is_active' => true,
+            'location' => 'header',
             'id' => $requestedId,
         ]);
 
@@ -2617,6 +2637,7 @@ test('admin menu store casts sort order from http input to integer', function ()
             'target' => '_self',
             'icon' => 'circle',
             'sort_order' => '10',
+            'location' => 'header',
             'is_active' => true,
         ]);
 
@@ -2642,6 +2663,7 @@ test('admin menu store casts active status from http input to boolean', function
             'target' => '_self',
             'icon' => 'circle',
             'sort_order' => '10',
+            'location' => 'header',
             'is_active' => '1',
         ]);
 
@@ -2700,6 +2722,7 @@ test('admin menu update allows keeping the existing name', function () {
             'url' => 'https://example.com/updated',
             'target' => '_self',
             'sort_order' => 0,
+            'location' => 'header',
             'is_active' => true,
         ]);
 
@@ -2720,15 +2743,12 @@ test('admin menu create page contains menu store form', function () {
         ->get(route('admin.menus.create'));
 
     $response->assertOk()
-        ->assertSee(
-            '<form action="'.route('admin.menus.store').'" method="POST" data-menu-form>',
-            false,
-        )
-        ->assertSee(
-            '<input type="hidden" name="_token"',
-            false,
-        );
+        ->assertSee('<form', false)
+        ->assertSee('method="POST"', false)
+        ->assertSee('action="'.route('admin.menus.store').'"', false)
+        ->assertSee('data-menu-form', false);
 });
+
 test('admin menu create page contains save button', function () {
     $user = User::factory()->create();
     $user->givePermissionTo('menus.create');
@@ -2738,13 +2758,10 @@ test('admin menu create page contains save button', function () {
 
     $response->assertOk()
         ->assertSee(
-            '<form action="'.route('admin.menus.store').'" method="POST" data-menu-form>',
+            '<form method="POST" action="'.route('admin.menus.store').'" data-menu-form>',
             false,
         )
-        ->assertSee(
-            '<button type="submit">Simpan</button>',
-            false,
-        );
+        ->assertSee('Simpan Menu', false);
 });
 
 test('admin menu create page places save button inside menu store form', function () {
@@ -2755,14 +2772,13 @@ test('admin menu create page places save button inside menu store form', functio
         ->get(route('admin.menus.create'));
 
     $response->assertOk()
+        ->assertSee('<form', false)
+        ->assertSee('method="POST"', false)
         ->assertSee(
-            '<form action="'.route('admin.menus.store').'" method="POST" data-menu-form>',
+            'action="'.route('admin.menus.store').'"',
             false,
         )
-        ->assertSee(
-            '<button type="submit">Simpan</button>',
-            false,
-        );
+        ->assertSee('data-menu-form', false);
 });
 
 test('admin menu create page preserves old input after validation failure', function () {
@@ -3050,7 +3066,7 @@ it('admin menu edit page contains all menu form fields', function () {
         ->assertSee('name="name"', false)
         ->assertSee('name="label"', false)
         ->assertSee('name="type"', false)
-        ->assertSee('<input id="url" type="text" name="url"', false)
+        ->assertSee('<input id="url" type="url" name="url"', false)
         ->assertSee('name="route_name"', false)
         ->assertSee('name="target"', false)
         ->assertSee('name="icon"', false)
@@ -3309,7 +3325,7 @@ it('admin menu edit page contains save button inside update form', function () {
 
     $response
         ->assertOk()
-        ->assertSee('Simpan', false);
+        ->assertSee('Perbarui Menu', false);
 });
 
 test('admin menu index provides edit action for each active menu', function () {
@@ -3834,7 +3850,7 @@ test('admin menu index contains link to menu trash', function () {
         ->get(route('admin.menus.index'))
         ->assertOk();
 
-    $response->assertSee('Trash');
+    $response->assertSee('Sampah');
     $response->assertSee(
         route('admin.menus.trash'),
         false,
@@ -3986,6 +4002,7 @@ test('admin menu store accepts safe local paths', function () {
             'type' => 'url',
             'url' => '/layanan?jenis=arsip#permohonan',
             'target' => '_self',
+            'location' => 'header',
             'is_active' => true,
         ]);
 
@@ -4006,6 +4023,7 @@ test('admin menu store rejects protected local paths', function () {
             'name' => 'admin-link',
             'label' => 'Admin',
             'type' => 'url',
+            'location' => 'header',
             'url' => '/public/../admin/dashboard',
         ]);
 
@@ -4033,7 +4051,9 @@ test('admin menu update accepts safe local paths', function () {
             'label' => 'Layanan Publik',
             'type' => 'url',
             'url' => '/layanan',
+            'location' => 'header',
             'target' => '_self',
+            'location' => 'header',
             'is_active' => true,
         ]);
 

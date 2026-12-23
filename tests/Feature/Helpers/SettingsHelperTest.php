@@ -1,7 +1,7 @@
 <?php
 
-use App\Services\Settings\SettingsManager;
 use App\Models\Setting;
+use App\Services\Settings\SettingsManager;
 
 test('settings helper resolves the settings manager', function () {
     $settings = settings();

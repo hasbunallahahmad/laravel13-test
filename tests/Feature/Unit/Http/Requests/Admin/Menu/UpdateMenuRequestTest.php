@@ -2,20 +2,25 @@
 
 declare(strict_types=1);
 
+use App\Data\Menu\MenuData;
 use App\Http\Requests\Admin\Menu\UpdateMenuRequest;
 use App\Models\Menu;
 use Illuminate\Support\Facades\Validator;
 
-function validateMenuUpdate(Menu $menu, array $data): \Illuminate\Contracts\Validation\Validator
+function validateMenuUpdate(Menu $menu, array $data): Illuminate\Contracts\Validation\Validator
 {
+    $data = array_merge([
+        'location' => 'header',
+    ], $data);
+
     $request = UpdateMenuRequest::create(
-        '/admin/menus/' . $menu->uuid,
+        '/admin/menus/'.$menu->uuid,
         'PATCH',
         $data,
     );
 
     $request->setRouteResolver(
-        fn() => new class($menu)
+        fn () => new class($menu)
         {
             public function __construct(
                 private readonly Menu $menu,
@@ -355,6 +360,7 @@ test('update menu request converts validated data to menu data', function () {
         'target' => '_self',
         'sort_order' => 0,
         'is_active' => true,
+        'location' => 'header',
     ]);
 
     $data = [
@@ -368,6 +374,7 @@ test('update menu request converts validated data to menu data', function () {
         'sort_order' => 10,
         'is_active' => false,
         'parent_id' => null,
+        'location' => 'header',
     ];
 
     $validator = validateMenuUpdate($menu, $data);
@@ -375,13 +382,13 @@ test('update menu request converts validated data to menu data', function () {
     expect($validator->passes())->toBeTrue();
 
     $request = UpdateMenuRequest::create(
-        '/admin/menus/' . $menu->uuid,
+        '/admin/menus/'.$menu->uuid,
         'PATCH',
         $data,
     );
 
     $request->setRouteResolver(
-        fn() => new class($menu)
+        fn () => new class($menu)
         {
             public function __construct(
                 private readonly Menu $menu,
@@ -396,8 +403,6 @@ test('update menu request converts validated data to menu data', function () {
         }
     );
 
-    $request->merge($data);
-
     $request->setValidator(
         Validator::make(
             $data,
@@ -407,7 +412,7 @@ test('update menu request converts validated data to menu data', function () {
 
     $menuData = $request->toData();
 
-    expect($menuData)->toBeInstanceOf(\App\Data\Menu\MenuData::class)
+    expect($menuData)->toBeInstanceOf(MenuData::class)
         ->and($menuData->name)->toBe('main-menu-updated')
         ->and($menuData->label)->toBe('Menu Utama Updated')
         ->and($menuData->type)->toBe('url')
@@ -417,5 +422,6 @@ test('update menu request converts validated data to menu data', function () {
         ->and($menuData->icon)->toBe('home')
         ->and($menuData->sortOrder)->toBe(10)
         ->and($menuData->isActive)->toBeFalse()
-        ->and($menuData->parentId)->toBeNull();
+        ->and($menuData->parentId)->toBeNull()
+        ->and($menuData->location)->toBe('header');
 });

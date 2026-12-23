@@ -7,11 +7,11 @@ namespace App\Http\Requests\Admin\Content;
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Models\Content;
+use App\Services\Content\ContentHtmlSanitizer;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
-use App\Services\Content\ContentHtmlSanitizer;
+use Illuminate\Validation\Rule;
 
 class StoreContentRequest extends FormRequest
 {

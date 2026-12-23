@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Facade;
  * @method static \Illuminate\Support\Collection public()
  * @method static void forget(string $key)
  *
- * @see \App\Services\Settings\SettingsManager
+ * @see SettingsManager
  */
 class Settings extends Facade
 {

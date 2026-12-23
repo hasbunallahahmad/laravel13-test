@@ -6,9 +6,9 @@ use App\Data\Media\MediaUpdateData;
 use App\Http\Requests\Admin\Media\UpdateMediaRequest;
 use Illuminate\Support\Facades\Validator;
 
-function validateUpdateMediaRequest(array $data): \Illuminate\Contracts\Validation\Validator
+function validateUpdateMediaRequest(array $data): Illuminate\Contracts\Validation\Validator
 {
-    $request = new UpdateMediaRequest();
+    $request = new UpdateMediaRequest;
 
     return Validator::make(
         $data,

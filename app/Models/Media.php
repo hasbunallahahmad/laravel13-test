@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Database\Factories\MediaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,7 +32,7 @@ use Illuminate\Support\Str;
 ])]
 final class Media extends Model
 {
-    /** @use HasFactory<\Database\Factories\MediaFactory> */
+    /** @use HasFactory<MediaFactory> */
     use HasFactory;
 
     use SoftDeletes;
@@ -41,7 +42,7 @@ final class Media extends Model
      */
     protected static function booted(): void
     {
-        static::creating(function (Media $media): void {
+        self::creating(function (Media $media): void {
             if (empty($media->uuid)) {
                 $media->uuid = (string) Str::uuid();
             }
@@ -88,7 +89,7 @@ final class Media extends Model
         return trim(
             $this->path,
             '/',
-        ) . '/' . $this->file_name;
+        ).'/'.$this->file_name;
     }
 
     /**

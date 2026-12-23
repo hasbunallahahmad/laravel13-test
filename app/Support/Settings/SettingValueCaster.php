@@ -22,24 +22,17 @@ class SettingValueCaster
      * Cast a database value into its appropriate PHP type.
      */
     public static function get(
-        mixed $value,
+        ?string $value,
         string $type,
     ): mixed {
         return match ($type) {
-            'string' => $value === null
-                ? null
-                : (string) $value,
-
+            'string' => $value,
             'integer' => self::toInteger($value),
-
             'boolean' => self::toBoolean($value),
-
             'json' => self::decodeJson($value),
-
             'null' => null,
-
             default => throw new InvalidArgumentException(
-                "Unsupported setting type: {$type}"
+                "Unsupported setting type: {$type}",
             ),
         };
     }

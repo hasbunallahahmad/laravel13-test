@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 use App\Data\Media\MediaUploadData;
 use App\Models\Media;
+use App\Services\Media\ImageProcessingService;
 use App\Services\Media\MediaService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\Exceptions\ImageDecoderException;
+use Intervention\Image\ImageManager;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -40,7 +44,7 @@ it('processes an uploaded image and stores its derivatives', function () {
         ]);
 
     $directory = $media->path;
-    $original = $directory . '/' . $media->file_name;
+    $original = $directory.'/'.$media->file_name;
 
     Storage::disk('public')
         ->assertExists($original);
@@ -89,7 +93,7 @@ it('processes a png upload and stores its original and derivatives', function ()
             'height' => 800,
         ]);
 
-    $originalPath = $media->path . '/' . $media->file_name;
+    $originalPath = $media->path.'/'.$media->file_name;
 
     Storage::disk('public')
         ->assertExists($originalPath);
@@ -126,7 +130,7 @@ it('does not create a duplicate webp variant for a webp upload', function () {
 
     Storage::disk('public')
         ->assertExists(
-            $media->path . '/' . $media->file_name,
+            $media->path.'/'.$media->file_name,
         );
 
     expect($metadata)
@@ -162,7 +166,7 @@ it('does not process pdf files through image processing', function () {
 
     Storage::disk('public')
         ->assertExists(
-            $media->path . '/' . $media->file_name,
+            $media->path.'/'.$media->file_name,
         );
 });
 
@@ -179,7 +183,7 @@ it('deletes image derivatives when media is permanently deleted', function () {
         ),
     );
 
-    $originalPath = $media->path . '/' . $media->file_name;
+    $originalPath = $media->path.'/'.$media->file_name;
     $webpPath = $media->metadata['variants']['webp'];
     $thumbnailPath = $media->metadata['variants']['thumbnail'];
 
@@ -210,7 +214,7 @@ test('it cleans up all image files when media database creation fails', function
         );
     });
 
-    expect(fn() => app(MediaService::class)->upload(
+    expect(fn () => app(MediaService::class)->upload(
         new MediaUploadData(
             file: $file,
         ),
@@ -239,7 +243,7 @@ test('it rethrows the original exception after cleaning up processed image files
         );
     });
 
-    expect(fn() => app(MediaService::class)->upload(
+    expect(fn () => app(MediaService::class)->upload(
         new MediaUploadData(
             file: $file,
         ),
@@ -265,7 +269,7 @@ it('cleans up all processed assets when media database creation fails', function
         );
     });
 
-    expect(fn() => app(MediaService::class)->upload(
+    expect(fn () => app(MediaService::class)->upload(
         new MediaUploadData(
             file: $file,
             altText: 'Database failure',
@@ -279,6 +283,69 @@ it('cleans up all processed assets when media database creation fails', function
 
     expect(Media::query()->count())
         ->toBe(0);
+
+    expect(Storage::disk('public')->allFiles('media'))
+        ->toBe([]);
+});
+
+it('returns a validation error when uploaded image cannot be decoded', function () {
+    Storage::fake('public');
+
+    $file = UploadedFile::fake()->image(
+        'corrupt-image.jpg',
+        1200,
+        800,
+    );
+
+    $imageManager = Mockery::mock(ImageManager::class);
+
+    $imageManager
+        ->shouldReceive('decodeSplFileInfo')
+        ->once()
+        ->andThrow(
+            new ImageDecoderException('Unable to decode image.'),
+        );
+
+    $imageProcessor = new ImageProcessingService($imageManager);
+
+    app()->instance(ImageProcessingService::class, $imageProcessor);
+
+    try {
+        app(MediaService::class)->upload(
+            new MediaUploadData(file: $file),
+        );
+
+        test()->fail('Expected a validation exception.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors())
+            ->toHaveKey('file')
+            ->and($exception->errors()['file'][0])
+            ->toBe('File gambar tidak valid atau tidak dapat dibaca.');
+    }
+
+    expect(Media::query()->count())->toBe(0);
+
+    expect(Storage::disk('public')->allFiles('media'))
+        ->toBe([]);
+});
+
+it('returns a validation error when uploaded image fails preflight validation', function () {
+    Storage::fake('public');
+
+    $file = UploadedFile::fake()->create(
+        'corrupt-image.jpg',
+        10,
+        'image/jpeg',
+    );
+
+    expect(fn () => app(MediaService::class)->upload(
+        new MediaUploadData(file: $file),
+    ))->toThrow(
+        ValidationException::class,
+        'File gambar tidak valid atau tidak dapat dibaca.',
+    );
+
+    expect(Media::query()->count())->toBe(0);
 
     expect(Storage::disk('public')->allFiles('media'))
         ->toBe([]);

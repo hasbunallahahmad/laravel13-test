@@ -28,19 +28,19 @@ it('converts text block data back to array', function (): void {
 });
 
 it('requires content', function (): void {
-    expect(fn() => TextBlockData::fromArray([]))
+    expect(fn () => TextBlockData::fromArray([]))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('requires content to be a string', function (): void {
-    expect(fn() => TextBlockData::fromArray([
+    expect(fn () => TextBlockData::fromArray([
         'content' => ['invalid'],
     ]))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('does not allow empty content', function (): void {
-    expect(fn() => TextBlockData::fromArray([
+    expect(fn () => TextBlockData::fromArray([
         'content' => '   ',
     ]))
         ->toThrow(InvalidArgumentException::class);
@@ -52,7 +52,7 @@ it('validates data explicitly', function (): void {
     ]);
 
     expect(
-        fn() => TextBlockData::validate([])
+        fn () => TextBlockData::validate([])
     )->toThrow(InvalidArgumentException::class);
 });
 

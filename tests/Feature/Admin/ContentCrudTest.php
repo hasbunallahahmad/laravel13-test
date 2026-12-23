@@ -65,9 +65,9 @@ test('authorized user can create content', function () {
     expect($content)->not->toBeNull();
     expect($content->author_id)->toBe($author->id);
 
-$response
-    ->assertRedirect(route('admin.contents.index'))
-    ->assertSessionHas('success', 'Content berhasil dibuat.');
+    $response
+        ->assertRedirect(route('admin.contents.index'))
+        ->assertSessionHas('success', 'Content berhasil dibuat.');
 });
 
 test('authorized user can create content with slug generated from title', function () {
@@ -151,9 +151,9 @@ test('authorized user can update content', function () {
     expect($content->status)->toBe(ContentStatus::PUBLISHED);
     expect($content->author_id)->toBe($author->id);
 
-$response
-    ->assertRedirect(route('admin.contents.index'))
-    ->assertSessionHas('success', 'Content berhasil diperbarui.');
+    $response
+        ->assertRedirect(route('admin.contents.index'))
+        ->assertSessionHas('success', 'Content berhasil diperbarui.');
 });
 
 test('content update allows its existing slug', function () {
@@ -442,7 +442,7 @@ test('content route binding does not expose numeric id', function () {
 
     $response = $this
         ->actingAs($user)
-        ->get('/admin/contents/' . $content->id . '/edit');
+        ->get('/admin/contents/'.$content->id.'/edit');
 
     $response->assertNotFound();
 });
@@ -1012,5 +1012,3 @@ test('content edit page exposes rich text editor behavior for body field', funct
     );
 
 });
-
-

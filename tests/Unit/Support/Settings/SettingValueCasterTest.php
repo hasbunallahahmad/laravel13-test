@@ -34,12 +34,12 @@ test('it casts integer values correctly', function () {
 });
 
 test('it rejects invalid integer values', function () {
-    expect(fn() => SettingValueCaster::get(
+    expect(fn () => SettingValueCaster::get(
         'abc',
         'integer',
     ))->toThrow(InvalidArgumentException::class);
 
-    expect(fn() => SettingValueCaster::set(
+    expect(fn () => SettingValueCaster::set(
         '123',
         'integer',
     ))->toThrow(InvalidArgumentException::class);
@@ -64,12 +64,12 @@ test('it casts boolean values correctly', function () {
 });
 
 test('it rejects invalid boolean values', function () {
-    expect(fn() => SettingValueCaster::get(
+    expect(fn () => SettingValueCaster::get(
         'yes',
         'boolean',
     ))->toThrow(InvalidArgumentException::class);
 
-    expect(fn() => SettingValueCaster::set(
+    expect(fn () => SettingValueCaster::set(
         'true',
         'boolean',
     ))->toThrow(InvalidArgumentException::class);
@@ -101,7 +101,7 @@ test('it encodes and decodes json correctly', function () {
 });
 
 test('it rejects invalid json', function () {
-    expect(fn() => SettingValueCaster::get(
+    expect(fn () => SettingValueCaster::get(
         '{invalid-json}',
         'json',
     ))->toThrow(InvalidArgumentException::class);
@@ -124,7 +124,7 @@ test('null type always returns null', function () {
 });
 
 test('it rejects unsupported setting types', function () {
-    expect(fn() => SettingValueCaster::get(
+    expect(fn () => SettingValueCaster::get(
         'value',
         'unknown',
     ))->toThrow(InvalidArgumentException::class);

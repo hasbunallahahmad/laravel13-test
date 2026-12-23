@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Media;
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
@@ -29,7 +30,7 @@ final class ImageProcessingService
 
     public function __construct(
         private readonly ImageManager $manager = new ImageManager(
-            new Driver(),
+            new Driver,
         ),
     ) {}
 
@@ -55,8 +56,15 @@ final class ImageProcessingService
     ): array {
         $mimeType = $this->detectMimeType($file);
 
+        // Periksa dimensi sebelum decoding penuh.
+        $this->validateUploadedImageDimensions(
+            $file,
+            $mimeType,
+        );
+
         $image = $this->manager->decodeSplFileInfo($file);
 
+        // Validasi ulang dimensi hasil decoding.
         $width = $image->width();
         $height = $image->height();
 
@@ -78,7 +86,7 @@ final class ImageProcessingService
 
             $webpPath = null;
 
-            if ($mimeType !== 'image/webp') {
+            if ($this->shouldCreateWebp($mimeType)) {
                 $webpPath = $this->buildWebp(
                     image: $image,
                     directory: $directory,
@@ -104,10 +112,8 @@ final class ImageProcessingService
                 'height' => $height,
                 'mime_type' => $mimeType,
             ];
-        } catch (\Throwable $exception) {
-            if ($createdPaths !== []) {
-                Storage::disk('public')->delete($createdPaths);
-            }
+        } catch (Throwable $exception) {
+            $this->cleanupPaths($createdPaths);
 
             throw $exception;
         }
@@ -142,6 +148,34 @@ final class ImageProcessingService
                 'Image dimensions exceed the maximum allowed size.',
             );
         }
+    }
+
+    private function validateUploadedImageDimensions(
+        UploadedFile $file,
+        string $mimeType,
+    ): void {
+        $imageInfo = @getimagesize($file->getRealPath());
+
+        $expectedImageTypes = [
+            'image/jpeg' => IMAGETYPE_JPEG,
+            'image/png' => IMAGETYPE_PNG,
+            'image/webp' => IMAGETYPE_WEBP,
+        ];
+
+        if (
+            $imageInfo === false
+            || ! isset($expectedImageTypes[$mimeType])
+            || ($imageInfo[2] ?? null) !== $expectedImageTypes[$mimeType]
+        ) {
+            throw new InvalidArgumentException(
+                'Uploaded image content does not match its MIME type.',
+            );
+        }
+
+        $this->validateDimensions(
+            $imageInfo[0],
+            $imageInfo[1],
+        );
     }
 
     private function shouldCreateWebp(string $mimeType): bool
@@ -254,7 +288,7 @@ final class ImageProcessingService
     }
 
     /**
-     * @param list<string> $paths
+     * @param  list<string>  $paths
      */
     private function cleanupPaths(array $paths): void
     {
@@ -262,7 +296,25 @@ final class ImageProcessingService
             return;
         }
 
-        Storage::disk(self::STORAGE_DISK)->delete($paths);
+        try {
+            $deleted = Storage::disk(self::STORAGE_DISK)->delete($paths);
+
+            if (! $deleted) {
+                Log::warning(
+                    'Failed to clean up image assets after processing failure.',
+                    ['paths' => $paths],
+                );
+            }
+        } catch (Throwable $cleanupException) {
+            Log::warning(
+                'Failed to clean up image assets after processing failure.',
+                [
+                    'paths' => $paths,
+                    'exception' => $cleanupException::class,
+                    'message' => $cleanupException->getMessage(),
+                ],
+            );
+        }
     }
 
     private function buildPath(
@@ -272,11 +324,11 @@ final class ImageProcessingService
         string $extension,
     ): string {
         return trim($directory, '/')
-            . '/'
-            . $filename
-            . $suffix
-            . '.'
-            . $extension;
+            .'/'
+            .$filename
+            .$suffix
+            .'.'
+            .$extension;
     }
 
     private function extensionForMimeType(string $mimeType): string

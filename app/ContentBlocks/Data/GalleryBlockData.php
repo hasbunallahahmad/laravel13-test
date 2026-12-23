@@ -10,7 +10,7 @@ use InvalidArgumentException;
 final readonly class GalleryBlockData implements BlockDataContract
 {
     /**
-     * @param array<int, string> $images
+     * @param  array<int, string>  $images
      */
     public function __construct(
         public array $images,
@@ -27,7 +27,7 @@ final readonly class GalleryBlockData implements BlockDataContract
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function validate(array $data): void
     {
@@ -97,7 +97,7 @@ final readonly class GalleryBlockData implements BlockDataContract
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): static
     {

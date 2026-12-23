@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\Setting;
 use App\Data\Settings\SettingData;
+use App\Models\Setting;
 use App\Services\Settings\SettingService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 

@@ -7,6 +7,7 @@ namespace App\Rules\Settings;
 use App\Support\Settings\SettingValueCaster;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Translation\PotentiallyTranslatedString;
 
 final class ValidSettingValue implements ValidationRule
 {
@@ -17,7 +18,7 @@ final class ValidSettingValue implements ValidationRule
     /**
      * Validate a setting value based on its configured type.
      *
-     * @param  Closure(string): \Illuminate\Translation\PotentiallyTranslatedString  $fail
+     * @param  Closure(string): PotentiallyTranslatedString  $fail
      */
     public function validate(
         string $attribute,

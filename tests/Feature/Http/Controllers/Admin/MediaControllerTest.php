@@ -74,7 +74,7 @@ test('user without media create permission cannot upload media', function () {
     $response->assertForbidden();
 
     Storage::disk('public')->assertDirectoryEmpty(
-        'media/' . now()->format('Y/m'),
+        'media/'.now()->format('Y/m'),
     );
 });
 
@@ -145,7 +145,6 @@ test('upload stores uploader from authenticated user', function () {
         ->toBe($user->id);
 });
 
-
 test('upload requires a file', function () {
     $user = User::factory()->create();
 
@@ -192,7 +191,7 @@ test('upload rejects executable files', function () {
         ->toBe(0);
 
     Storage::disk('public')->assertDirectoryEmpty(
-        'media/' . now()->format('Y/m'),
+        'media/'.now()->format('Y/m'),
     );
 });
 
@@ -761,7 +760,7 @@ test('soft deleting media keeps the physical file', function () {
     $user->givePermissionTo('media.delete');
 
     $fileName = 'soft-delete-file.jpg';
-    $filePath = 'media/test/' . $fileName;
+    $filePath = 'media/test/'.$fileName;
 
     Storage::disk('public')->put(
         $filePath,
@@ -921,8 +920,8 @@ test('force deleting media also deletes the physical file', function () {
 
     $user->givePermissionTo('media.force-delete');
 
-    $fileName = 'physical-file.jpg';
-    $filePath = 'media/test/' . $fileName;
+    $fileName = '550e8400-e29b-41d4-a716-446655440005.jpg';
+    $filePath = 'media/2026/11/'.$fileName;
 
     Storage::disk('public')->put(
         $filePath,
@@ -931,7 +930,7 @@ test('force deleting media also deletes the physical file', function () {
 
     $media = Media::factory()->create([
         'disk' => 'public',
-        'path' => 'media/test',
+        'path' => 'media/2026/11',
         'file_name' => $fileName,
     ]);
 
@@ -969,7 +968,7 @@ test('restoring media keeps the physical file', function () {
     $user->givePermissionTo('media.restore');
 
     $fileName = 'restore-file.jpg';
-    $filePath = 'media/test/' . $fileName;
+    $filePath = 'media/test/'.$fileName;
 
     Storage::disk('public')->put(
         $filePath,
@@ -1056,7 +1055,7 @@ test('media index displays upload form for users with media create permission', 
     $response
         ->assertOk()
         ->assertSee(
-            '<form method="POST" action="' . route('admin.media.store') . '"',
+            '<form method="POST" action="'.route('admin.media.store').'"',
             false,
         )
         ->assertSee('enctype="multipart/form-data"', false)
@@ -1078,7 +1077,7 @@ test('media index hides upload form for users without media create permission', 
     $response
         ->assertOk()
         ->assertDontSee(
-            '<form method="POST" action="' . route('admin.media.store') . '"',
+            '<form method="POST" action="'.route('admin.media.store').'"',
             false,
         )
         ->assertDontSee('data-media-upload-form', false)
@@ -1292,7 +1291,6 @@ test('image media cannot be served through pdf preview endpoint', function () {
         ->get(route('admin.media.preview', $media->uuid))
         ->assertNotFound();
 });
-
 
 /*
 |--------------------------------------------------------------------------
@@ -1620,7 +1618,7 @@ test('upload rejects an invalid image file without creating media', function () 
         ->toBe(0);
 
     Storage::disk('public')->assertDirectoryEmpty(
-        'media/' . now()->format('Y/m'),
+        'media/'.now()->format('Y/m'),
     );
 });
 
@@ -1660,6 +1658,6 @@ test('user with media create permission can upload a pdf file', function () {
         ->toBe('pdf');
 
     Storage::disk('public')->assertExists(
-        $media->path . '/' . $media->file_name,
+        $media->path.'/'.$media->file_name,
     );
 });

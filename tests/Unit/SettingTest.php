@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Models\Setting;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class SettingTest extends TestCase
@@ -18,7 +19,7 @@ class SettingTest extends TestCase
         $this->assertNotEmpty($setting->uuid);
 
         $this->assertTrue(
-            \Illuminate\Support\Str::isUuid($setting->uuid),
+            Str::isUuid($setting->uuid),
         );
     }
 
@@ -35,7 +36,7 @@ class SettingTest extends TestCase
 
     public function test_setting_uses_uuid_for_route_model_binding(): void
     {
-        $setting = new Setting();
+        $setting = new Setting;
 
         $this->assertSame(
             'uuid',

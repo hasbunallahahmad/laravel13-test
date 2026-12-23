@@ -13,6 +13,10 @@ final class SettingsManager
 {
     private const CACHE_PREFIX = 'settings.';
 
+    private const GROUP_CACHE_PREFIX = 'settings.v2.group.';
+
+    private const PUBLIC_CACHE_KEY = 'settings.v2.public';
+
     public function __construct(
         private readonly SettingService $settings,
     ) {}
@@ -32,15 +36,11 @@ final class SettingsManager
 
         $value = $this->settings->get($key);
 
-        // Do not cache missing/null settings.
         if ($value === null) {
             return $default;
         }
 
-        Cache::forever(
-            $cacheKey,
-            $value,
-        );
+        Cache::forever($cacheKey, $value);
 
         return $value;
     }
@@ -61,10 +61,7 @@ final class SettingsManager
             $isPublic,
         );
 
-        $this->clearRelatedCaches(
-            $key,
-            $setting->group,
-        );
+        $this->clearRelatedCaches($key, $setting->group);
 
         return $setting;
     }
@@ -72,9 +69,8 @@ final class SettingsManager
     /**
      * Store or update a setting using a DTO.
      */
-    public function setData(
-        SettingData $data,
-    ): Setting {
+    public function setData(SettingData $data): Setting
+    {
         return $this->set(
             $data->fullKey(),
             $data->value,
@@ -103,10 +99,7 @@ final class SettingsManager
         $deleted = $this->settings->delete($key);
 
         if ($deleted) {
-            $this->clearRelatedCaches(
-                $key,
-                $group,
-            );
+            $this->clearRelatedCaches($key, $group);
         }
 
         return $deleted;
@@ -119,10 +112,15 @@ final class SettingsManager
      */
     public function group(string $group): Collection
     {
-        return Cache::rememberForever(
-            self::CACHE_PREFIX . 'group.' . $group,
-            fn(): Collection => $this->settings->group($group),
+        $attributes = Cache::rememberForever(
+            self::GROUP_CACHE_PREFIX.$group,
+            fn (): array => $this->settings
+                ->group($group)
+                ->map(fn (Setting $setting): array => $setting->getAttributes())
+                ->all(),
         );
+
+        return Setting::hydrate($attributes);
     }
 
     /**
@@ -132,10 +130,15 @@ final class SettingsManager
      */
     public function public(): Collection
     {
-        return Cache::rememberForever(
-            self::CACHE_PREFIX . 'public',
-            fn(): Collection => $this->settings->public(),
+        $attributes = Cache::rememberForever(
+            self::PUBLIC_CACHE_KEY,
+            fn (): array => $this->settings
+                ->public()
+                ->map(fn (Setting $setting): array => $setting->getAttributes())
+                ->all(),
         );
+
+        return Setting::hydrate($attributes);
     }
 
     /**
@@ -143,9 +146,7 @@ final class SettingsManager
      */
     public function forget(string $key): bool
     {
-        return Cache::forget(
-            $this->cacheKey($key),
-        );
+        return Cache::forget($this->cacheKey($key));
     }
 
     /**
@@ -155,17 +156,9 @@ final class SettingsManager
         string $key,
         string $group,
     ): void {
-        Cache::forget(
-            $this->cacheKey($key),
-        );
-
-        Cache::forget(
-            self::CACHE_PREFIX . 'group.' . $group,
-        );
-
-        Cache::forget(
-            self::CACHE_PREFIX . 'public',
-        );
+        Cache::forget($this->cacheKey($key));
+        Cache::forget(self::GROUP_CACHE_PREFIX.$group);
+        Cache::forget(self::PUBLIC_CACHE_KEY);
     }
 
     /**
@@ -173,6 +166,6 @@ final class SettingsManager
      */
     private function cacheKey(string $key): string
     {
-        return self::CACHE_PREFIX . $key;
+        return self::CACHE_PREFIX.$key;
     }
 }

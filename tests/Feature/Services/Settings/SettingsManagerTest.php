@@ -300,6 +300,90 @@ test('it returns empty collection for a group that does not exist', function () 
     )->toBeEmpty();
 });
 
+test('it caches group settings as raw attribute arrays', function () {
+    $this->service->set(
+        'general.site_name',
+        'Dynamic CMS',
+        'string',
+    );
+
+    $settings = $this->manager->group('general');
+
+    expect($settings)->toHaveCount(1)
+        ->and($settings->first())->toBeInstanceOf(Setting::class)
+        ->and(Cache::get('settings.v2.group.general'))->toBeArray();
+});
+
+test('it reconstructs group settings from cache with their casts', function () {
+    $this->service->set(
+        'general.site_configuration',
+        ['theme' => 'light', 'enabled' => true],
+        'json',
+    );
+
+    $first = $this->manager->group('general');
+
+    // Pastikan pembacaan kedua menggunakan payload cache.
+    Setting::query()->delete();
+
+    $second = $this->manager->group('general');
+
+    expect($second)->toHaveCount(1)
+        ->and($second->first())->toBeInstanceOf(Setting::class)
+        ->and($second->first()->value)->toBe([
+            'theme' => 'light',
+            'enabled' => true,
+        ]);
+});
+
+test('it caches public settings as raw attribute arrays', function () {
+    $this->service->set(
+        'general.site_name',
+        'Dynamic CMS',
+        'string',
+        true,
+    );
+
+    $this->service->set(
+        'security.secret_key',
+        'secret-value',
+        'string',
+        false,
+    );
+
+    $publicSettings = $this->manager->public();
+
+    expect($publicSettings)->toHaveCount(1)
+        ->and(Cache::get('settings.v2.public'))->toBeArray();
+});
+
+test('it reconstructs only public settings from cache', function () {
+    $this->service->set(
+        'general.site_name',
+        'Dynamic CMS',
+        'string',
+        true,
+    );
+
+    $this->service->set(
+        'security.secret_key',
+        'secret-value',
+        'string',
+        false,
+    );
+
+    $this->manager->public();
+
+    // Hapus data sumber agar pembacaan berikutnya bergantung pada cache.
+    Setting::query()->delete();
+
+    $cachedSettings = $this->manager->public();
+
+    expect($cachedSettings)->toHaveCount(1)
+        ->and($cachedSettings->first())->toBeInstanceOf(Setting::class)
+        ->and($cachedSettings->first()->key)->toBe('site_name');
+});
+
 /*
 |--------------------------------------------------------------------------
 | Public Settings Security

@@ -52,24 +52,24 @@ it('converts gallery block data back to array', function (): void {
 });
 
 it('requires images', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([]))
+    expect(fn () => GalleryBlockData::fromArray([]))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('requires images to be an array', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => 'invalid',
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('requires at least one image', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => [],
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('requires every image to be a valid UUID', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => [
             (string) Str::uuid(),
             'invalid-uuid',
@@ -78,7 +78,7 @@ it('requires every image to be a valid UUID', function (): void {
 });
 
 it('requires image UUID values to be strings', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => [
             (string) Str::uuid(),
             ['invalid'],
@@ -100,21 +100,21 @@ it('accepts supported column counts', function (): void {
 });
 
 it('rejects unsupported column counts', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => [(string) Str::uuid()],
         'columns' => 5,
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('validates caption', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => [(string) Str::uuid()],
         'caption' => ['invalid'],
     ]))->toThrow(InvalidArgumentException::class);
 });
 
 it('validates lightbox', function (): void {
-    expect(fn() => GalleryBlockData::fromArray([
+    expect(fn () => GalleryBlockData::fromArray([
         'images' => [(string) Str::uuid()],
         'lightbox' => 'yes',
     ]))->toThrow(InvalidArgumentException::class);
@@ -139,7 +139,7 @@ it('validates data explicitly', function (): void {
     ]);
 
     expect(
-        fn() => GalleryBlockData::validate([])
+        fn () => GalleryBlockData::validate([])
     )->toThrow(InvalidArgumentException::class);
 });
 

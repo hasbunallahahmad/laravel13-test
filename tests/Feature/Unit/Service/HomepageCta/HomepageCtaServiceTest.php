@@ -250,7 +250,7 @@ it('rejects a button uuid belonging to another homepage CTA', function (): void 
         ],
     );
 
-    expect(fn() => $service->update($homepageCta, $data))
+    expect(fn () => $service->update($homepageCta, $data))
         ->toThrow(
             InvalidArgumentException::class,
             'The selected button does not belong to this homepage CTA.',
@@ -308,7 +308,6 @@ it('soft deletes a homepage CTA and its active buttons', function (): void {
         ->toBe(2);
 });
 
-
 it('restores a soft deleted homepage CTA and its buttons', function (): void {
     $service = app(HomepageCtaService::class);
 
@@ -349,7 +348,6 @@ it('restores a soft deleted homepage CTA and its buttons', function (): void {
         'deleted_at' => null,
     ]);
 });
-
 
 it('does not restore buttons deleted independently before the homepage CTA', function (): void {
     $service = app(HomepageCtaService::class);
@@ -402,7 +400,6 @@ it('does not restore buttons deleted independently before the homepage CTA', fun
     ]);
 });
 
-
 it('rejects restoring a homepage CTA that is not deleted', function () {
     $homepageCta = HomepageCta::query()->create([
         'title' => 'CTA Aktif',
@@ -411,7 +408,7 @@ it('rejects restoring a homepage CTA that is not deleted', function () {
         'is_active' => true,
     ]);
 
-    expect(fn() => app(HomepageCtaService::class)->restore($homepageCta))
+    expect(fn () => app(HomepageCtaService::class)->restore($homepageCta))
         ->toThrow(DomainException::class);
 
     $this->assertDatabaseHas('homepage_ctas', [
@@ -500,7 +497,7 @@ it('rejects duplicate button uuids during update and rolls back changes', functi
         ],
     );
 
-    expect(fn() => app(HomepageCtaService::class)->update(
+    expect(fn () => app(HomepageCtaService::class)->update(
         $homepageCta,
         $data,
     ))->toThrow(InvalidArgumentException::class);
@@ -524,7 +521,7 @@ it('rejects creating a homepage CTA without buttons', function () {
         buttons: [],
     );
 
-    expect(fn() => app(HomepageCtaService::class)->create($data))
+    expect(fn () => app(HomepageCtaService::class)->create($data))
         ->toThrow(InvalidArgumentException::class);
 
     expect(HomepageCta::query()->count())->toBe(0);
@@ -555,7 +552,7 @@ it('rejects updating a homepage CTA without buttons and preserves existing data'
         buttons: [],
     );
 
-    expect(fn() => app(HomepageCtaService::class)->update(
+    expect(fn () => app(HomepageCtaService::class)->update(
         $homepageCta,
         $data,
     ))->toThrow(InvalidArgumentException::class);

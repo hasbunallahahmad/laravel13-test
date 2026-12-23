@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-use Illuminate\Routing\Route;
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Http\Requests\Admin\Content\UpdateContentRequest;
 use App\Models\Content;
 use App\Models\User;
 use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 use Spatie\Permission\Models\Permission;
 
@@ -28,13 +28,13 @@ function updateContentRequest(
     );
 
     $request->setUserResolver(
-        fn() => $user,
+        fn () => $user,
     );
 
     $route = new Route(
         ['PUT'],
         '/admin/content/{content}',
-        fn() => null,
+        fn () => null,
     );
 
     $route->bind($request);
@@ -42,7 +42,7 @@ function updateContentRequest(
     $route->setParameter('content', $content);
 
     $request->setRouteResolver(
-        fn() => $route,
+        fn () => $route,
     );
 
     return ValidatorFacade::make(
@@ -98,13 +98,13 @@ test('user without content update permission is not authorized', function () {
     );
 
     $request->setUserResolver(
-        fn() => $user,
+        fn () => $user,
     );
 
     $route = new Route(
         ['PUT'],
         '/admin/content/{content}',
-        fn() => null,
+        fn () => null,
     );
 
     $route->bind($request);
@@ -112,7 +112,7 @@ test('user without content update permission is not authorized', function () {
     $route->setParameter('content', $content);
 
     $request->setRouteResolver(
-        fn() => $route,
+        fn () => $route,
     );
 
     expect($request->authorize())->toBeFalse();

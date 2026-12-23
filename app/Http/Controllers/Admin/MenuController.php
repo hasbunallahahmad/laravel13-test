@@ -151,19 +151,19 @@ final class MenuController extends Controller
     /**
      * Build the complete menu hierarchy in memory.
      *
-     * @param Collection<int, Menu> $menus
+     * @param  Collection<int, Menu>  $menus
      * @return Collection<int, Menu>
      */
     private function buildMenuTree(Collection $menus): Collection
     {
         $menusByParent = $menus->groupBy(
-            static fn(Menu $menu): string => (string) $menu->parent_id,
+            static fn (Menu $menu): string => (string) $menu->parent_id,
         );
 
         $build = function (Collection $items) use (&$build, $menusByParent): void {
             $items->each(function (Menu $menu) use (&$build, $menusByParent): void {
                 $children = $menusByParent
-                    ->get((string) $menu->id, new Collection())
+                    ->get((string) $menu->id, new Collection)
                     ->values();
 
                 $menu->setRelation('children', $children);
@@ -173,7 +173,7 @@ final class MenuController extends Controller
         };
 
         $roots = $menusByParent
-            ->get('', new Collection())
+            ->get('', new Collection)
             ->values();
 
         $build($roots);

@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Models\Content;
+use App\Models\Menu;
+use App\Services\Content\ContentHtmlSanitizer;
 
 test('public news page displays published news by slug', function () {
     $content = Content::factory()->create([
@@ -16,7 +18,7 @@ test('public news page displays published news by slug', function () {
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response
         ->assertOk()
@@ -34,7 +36,7 @@ test('public news page returns not found for news scheduled for future publicati
         'published_at' => now()->addDay(),
     ]);
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response->assertNotFound();
 });
@@ -49,7 +51,7 @@ test('public news page returns not found for draft news', function () {
         'published_at' => null,
     ]);
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response->assertNotFound();
 });
@@ -64,7 +66,7 @@ test('public news page returns not found for archived news', function () {
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response->assertNotFound();
 });
@@ -81,7 +83,7 @@ test('public news page returns not found for soft deleted news', function () {
 
     $content->delete();
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response->assertNotFound();
 });
@@ -96,7 +98,7 @@ test('public news page returns not found when slug belongs to another content ty
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response->assertNotFound();
 });
@@ -117,7 +119,7 @@ test('public announcement page displays published announcement by slug', functio
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/pengumuman/' . $content->slug);
+    $response = $this->get('/pengumuman/'.$content->slug);
 
     $response
         ->assertOk()
@@ -135,7 +137,7 @@ test('public announcement page returns not found for draft announcement', functi
         'published_at' => null,
     ]);
 
-    $response = $this->get('/pengumuman/' . $content->slug);
+    $response = $this->get('/pengumuman/'.$content->slug);
 
     $response->assertNotFound();
 });
@@ -150,7 +152,7 @@ test('public agenda page displays published event by slug', function () {
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/agenda/' . $content->slug);
+    $response = $this->get('/agenda/'.$content->slug);
 
     $response
         ->assertOk()
@@ -160,9 +162,9 @@ test('public agenda page displays published event by slug', function () {
 
 test('public content sanitizes stored HTML before rendering it', function () {
     $maliciousBody = '<script>alert(\'xss-script\')</script>'
-        . '<p>Konten aman.</p>'
-        . '<img src="x" onerror="alert(\'xss-image\')">'
-        . '<a href="javascript:alert(\'xss-link\')">tautan</a>';
+        .'<p>Konten aman.</p>'
+        .'<img src="x" onerror="alert(\'xss-image\')">'
+        .'<a href="javascript:alert(\'xss-link\')">tautan</a>';
 
     $content = Content::factory()->create([
         'type' => ContentType::NEWS,
@@ -174,7 +176,7 @@ test('public content sanitizes stored HTML before rendering it', function () {
     ]);
 
     $sanitizedBody = app(
-        \App\Services\Content\ContentHtmlSanitizer::class,
+        ContentHtmlSanitizer::class,
     )->sanitize($maliciousBody);
 
     expect($sanitizedBody)
@@ -183,7 +185,7 @@ test('public content sanitizes stored HTML before rendering it', function () {
         ->not->toContain('onerror')
         ->not->toContain('javascript:');
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response
         ->assertOk()
@@ -206,7 +208,7 @@ test('public article page displays published article by slug', function () {
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/artikel/' . $content->slug);
+    $response = $this->get('/artikel/'.$content->slug);
 
     $response
         ->assertOk()
@@ -214,6 +216,69 @@ test('public article page displays published article by slug', function () {
         ->assertSee('Pentingnya budaya literasi.');
 });
 
+test('public publication page displays published publication by slug', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Laporan Tahunan',
+        'slug' => 'publikasi-laporan-tahunan',
+        'excerpt' => 'Laporan tahunan perpustakaan.',
+        'body' => '<p>Isi publikasi laporan tahunan.</p>',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $response = $this->get('/publikasi/'.$content->slug);
+
+    $response
+        ->assertOk()
+        ->assertSee('Publikasi Laporan Tahunan')
+        ->assertSee('Laporan tahunan perpustakaan.')
+        ->assertSee('Isi publikasi laporan tahunan.');
+});
+
+test('public publication page returns not found for draft publication', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Draft',
+        'slug' => 'publikasi-draft',
+        'status' => ContentStatus::DRAFT,
+        'published_at' => null,
+    ]);
+
+    $this->get('/publikasi/'.$content->slug)
+        ->assertNotFound();
+});
+
+test('public publication page returns not found for future publication', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PUBLICATION,
+        'title' => 'Publikasi Terjadwal',
+        'slug' => 'publikasi-terjadwal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->addDay(),
+    ]);
+
+    $this->get('/publikasi/'.$content->slug)
+        ->assertNotFound();
+});
+
+test('public publication page returns not found when slug belongs to another content type', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::ARTICLE,
+        'title' => 'Artikel Bukan Publikasi',
+        'slug' => 'artikel-bukan-publikasi',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $this->get('/publikasi/'.$content->slug)
+        ->assertNotFound();
+});
+
+test('public publication page returns not found for unknown slug', function () {
+    $this->get('/publikasi/slug-publikasi-tidak-ada')
+        ->assertNotFound();
+});
 
 test('public content page uses the shared public site shell', function () {
     $content = Content::factory()->create([
@@ -225,14 +290,13 @@ test('public content page uses the shared public site shell', function () {
         'published_at' => now()->subMinute(),
     ]);
 
-    $this->get('/berita/' . $content->slug)
+    $this->get('/berita/'.$content->slug)
         ->assertOk()
         ->assertSee('<header', false)
         ->assertSee('Pemerintah Kota Semarang')
         ->assertSee('<footer', false)
         ->assertSee('Dinas Arsip dan Perpustakaan Kota Semarang');
 });
-
 
 test('public content page renders canonical and Open Graph metadata', function () {
     $content = Content::factory()->create([
@@ -245,12 +309,12 @@ test('public content page renders canonical and Open Graph metadata', function (
         'published_at' => now()->subMinute(),
     ]);
 
-    $canonicalUrl = url('/berita/' . $content->slug);
+    $canonicalUrl = url('/berita/'.$content->slug);
 
-    $this->get('/berita/' . $content->slug)
+    $this->get('/berita/'.$content->slug)
         ->assertOk()
         ->assertSee(
-            '<link rel="canonical" href="' . $canonicalUrl . '">',
+            '<link rel="canonical" href="'.$canonicalUrl.'">',
             false,
         )
         ->assertSee(
@@ -262,11 +326,10 @@ test('public content page renders canonical and Open Graph metadata', function (
             false,
         )
         ->assertSee(
-            '<meta property="og:url" content="' . $canonicalUrl . '">',
+            '<meta property="og:url" content="'.$canonicalUrl.'">',
             false,
         );
 });
-
 
 test('public SEO metadata escapes content that could inject HTML attributes', function () {
     $content = Content::factory()->create([
@@ -279,13 +342,12 @@ test('public SEO metadata escapes content that could inject HTML attributes', fu
         'published_at' => now()->subMinute(),
     ]);
 
-    $response = $this->get('/berita/' . $content->slug);
+    $response = $this->get('/berita/'.$content->slug);
 
     $response
         ->assertOk()
         ->assertDontSee('onmouseover="alert(1)"', false);
 });
-
 
 test('public content page uses a safe fallback description when excerpt is empty', function () {
     $content = Content::factory()->create([
@@ -298,7 +360,7 @@ test('public content page uses a safe fallback description when excerpt is empty
         'published_at' => now()->subMinute(),
     ]);
 
-    $this->get('/berita/' . $content->slug)
+    $this->get('/berita/'.$content->slug)
         ->assertOk()
         ->assertSee(
             '<meta name="description" content="Website resmi Dinas Arsip dan Perpustakaan Kota Semarang.">',
@@ -308,4 +370,90 @@ test('public content page uses a safe fallback description when excerpt is empty
             '<meta property="og:description" content="Website resmi Dinas Arsip dan Perpustakaan Kota Semarang.">',
             false,
         );
+});
+
+test('public page displays published page by slug', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PAGE,
+        'title' => 'Profil Dinas',
+        'slug' => 'profil',
+        'excerpt' => 'Profil Dinas Arsip dan Perpustakaan Kota Semarang.',
+        'body' => '<p>Informasi profil lengkap instansi.</p>',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $response = $this->get('/halaman/'.$content->slug);
+
+    $response
+        ->assertOk()
+        ->assertSee('Profil Dinas')
+        ->assertSee('Profil Dinas Arsip dan Perpustakaan Kota Semarang.')
+        ->assertSee('Informasi profil lengkap instansi.');
+});
+
+test('public page returns not found for draft page', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PAGE,
+        'title' => 'Profil Draft',
+        'slug' => 'profil-draft',
+        'status' => ContentStatus::DRAFT,
+        'published_at' => null,
+    ]);
+
+    $this->get('/halaman/'.$content->slug)
+        ->assertNotFound();
+});
+
+test('public page returns not found for future page', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::PAGE,
+        'title' => 'Profil Terjadwal',
+        'slug' => 'profil-terjadwal',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->addDay(),
+    ]);
+
+    $this->get('/halaman/'.$content->slug)
+        ->assertNotFound();
+});
+
+test('public page returns not found when slug belongs to another content type', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::ARTICLE,
+        'title' => 'Artikel Bukan Halaman',
+        'slug' => 'artikel-bukan-halaman',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $this->get('/halaman/'.$content->slug)
+        ->assertNotFound();
+});
+
+test('public page returns not found for unknown slug', function () {
+    $this->get('/halaman/slug-halaman-tidak-ada')
+        ->assertNotFound();
+});
+
+test('public content page displays footer menus', function () {
+    $content = Content::factory()->create([
+        'type' => ContentType::NEWS,
+        'title' => 'Berita Uji Footer',
+        'slug' => 'berita-uji-footer',
+        'body' => '<p>Isi berita.</p>',
+        'status' => ContentStatus::PUBLISHED,
+        'published_at' => now()->subMinute(),
+    ]);
+
+    $footerMenu = Menu::factory()->create([
+        'label' => 'Footer Profil Dinas',
+        'location' => 'footer',
+        'url' => '/halaman/profil',
+    ]);
+
+    $this->get('/berita/'.$content->slug)
+        ->assertOk()
+        ->assertSee($footerMenu->label)
+        ->assertSee('href="/halaman/profil"', false);
 });

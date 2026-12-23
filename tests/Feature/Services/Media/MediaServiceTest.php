@@ -8,6 +8,7 @@ use App\Models\Media;
 use App\Models\User;
 use App\Services\Media\MediaService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -282,6 +283,53 @@ test('it stores file information returned by storage service', function () {
 | Failure Handling
 |--------------------------------------------------------------------------
 */
+test('it logs a warning when processed image cleanup fails after database creation failure', function () {
+    $file = UploadedFile::fake()->image(
+        'gedung-dinas.jpg',
+        1200,
+        800,
+    );
+
+    Media::creating(function (): void {
+        throw new RuntimeException(
+            'Original image persistence error.',
+        );
+    });
+
+    $fakeDisk = Storage::disk('public');
+    $diskMock = Mockery::mock($fakeDisk)->makePartial();
+
+    $diskMock->shouldReceive('delete')
+        ->once()
+        ->withArgs(
+            fn (array $paths): bool => count($paths) === 3
+                && collect($paths)->every(
+                    fn (string $path): bool => str_starts_with($path, 'media/'),
+                ),
+        )
+        ->andReturnFalse();
+
+    Storage::shouldReceive('disk')
+        ->with('public')
+        ->andReturn($diskMock);
+
+    Log::shouldReceive('warning')
+        ->once()
+        ->withArgs(
+            fn (string $message, array $context): bool => $message === 'Failed to clean up processed media assets after upload failure.'
+                && isset($context['paths'])
+                && count($context['paths']) === 3,
+        );
+
+    expect(fn () => app(MediaService::class)->upload(
+        new MediaUploadData(file: $file),
+    ))->toThrow(
+        RuntimeException::class,
+        'Original image persistence error.',
+    );
+
+    expect(Media::query()->count())->toBe(0);
+});
 
 test('it deletes stored non-image file when media database creation fails', function () {
     $file = UploadedFile::fake()->create(
@@ -296,7 +344,7 @@ test('it deletes stored non-image file when media database creation fails', func
         );
     });
 
-    expect(fn() => app(MediaService::class)->upload(
+    expect(fn () => app(MediaService::class)->upload(
         new MediaUploadData(
             file: $file,
         ),
@@ -332,7 +380,7 @@ test('it deletes stored file when media database creation fails', function () {
 
     $service = app(MediaService::class);
 
-    expect(fn() => $service->upload($data))
+    expect(fn () => $service->upload($data))
         ->toThrow(
             RuntimeException::class,
             'Simulated media persistence failure.',
@@ -365,7 +413,7 @@ test('it rethrows the original exception after cleaning up stored file', functio
         );
     });
 
-    expect(fn() => app(MediaService::class)->upload($data))
+    expect(fn () => app(MediaService::class)->upload($data))
         ->toThrow(
             RuntimeException::class,
             'Original persistence error.',
@@ -379,8 +427,8 @@ test('it rethrows the original exception after cleaning up stored file', functio
 test('it permanently deletes media and its stored file', function () {
     Storage::fake('public');
 
-    $fileName = 'force-delete-file.jpg';
-    $filePath = 'media/test/' . $fileName;
+    $fileName = '550e8400-e29b-41d4-a716-446655440000.jpg';
+    $filePath = 'media/2026/09/'.$fileName;
 
     Storage::disk('public')->put(
         $filePath,
@@ -389,18 +437,15 @@ test('it permanently deletes media and its stored file', function () {
 
     $media = Media::factory()->create([
         'disk' => 'public',
-        'path' => 'media/test',
+        'path' => 'media/2026/09',
         'file_name' => $fileName,
     ]);
 
     $media->delete();
 
-    expect($media->trashed())
-        ->toBeTrue();
+    expect($media->trashed())->toBeTrue();
 
-    Storage::disk('public')->assertExists(
-        $filePath,
-    );
+    Storage::disk('public')->assertExists($filePath);
 
     app(MediaService::class)->forceDelete($media);
 
@@ -410,14 +455,49 @@ test('it permanently deletes media and its stored file', function () {
             ->exists(),
     )->toBeFalse();
 
-    Storage::disk('public')->assertMissing(
-        $filePath,
-    );
+    Storage::disk('public')->assertMissing($filePath);
 });
 
-test('it permanently deletes the database record before deleting the stored file', function () {
-    $fileName = 'force-delete-order.jpg';
-    $filePath = 'media/test/' . $fileName;
+test('it does not delete files outside media directory from malformed variant metadata', function () {
+    Storage::fake('public');
+
+    Storage::disk('public')->put(
+        'important.txt',
+        'File lain yang tidak boleh terhapus.',
+    );
+
+    $fileName = '550e8400-e29b-41d4-a716-446655440001.jpg';
+    $filePath = 'media/2026/09/'.$fileName;
+
+    Storage::disk('public')->put(
+        $filePath,
+        'original image',
+    );
+
+    $media = Media::factory()->create([
+        'disk' => 'public',
+        'path' => 'media/2026/09',
+        'file_name' => $fileName,
+        'metadata' => [
+            'variants' => [
+                'webp' => '../../important.txt',
+            ],
+        ],
+    ]);
+
+    $media->delete();
+
+    app(MediaService::class)->forceDelete($media);
+
+    Storage::disk('public')->assertExists('important.txt');
+    Storage::disk('public')->assertMissing($filePath);
+});
+
+test('it permanently deletes the database record and stored file', function () {
+    Storage::fake('public');
+
+    $fileName = '550e8400-e29b-41d4-a716-446655440002.jpg';
+    $filePath = 'media/2026/09/'.$fileName;
 
     Storage::disk('public')->put(
         $filePath,
@@ -426,7 +506,7 @@ test('it permanently deletes the database record before deleting the stored file
 
     $media = Media::factory()->create([
         'disk' => 'public',
-        'path' => 'media/test',
+        'path' => 'media/2026/09',
         'file_name' => $fileName,
     ]);
 
@@ -440,10 +520,38 @@ test('it permanently deletes the database record before deleting the stored file
             ->exists(),
     )->toBeFalse();
 
-    Storage::disk('public')->assertMissing(
-        $filePath,
-    );
+    Storage::disk('public')->assertMissing($filePath);
 });
+
+// test('it permanently deletes the database record before deleting the stored file', function () {
+//     $fileName = 'force-delete-order.jpg';
+//     $filePath = 'media/test/' . $fileName;
+
+//     Storage::disk('public')->put(
+//         $filePath,
+//         'fake image content',
+//     );
+
+//     $media = Media::factory()->create([
+//         'disk' => 'public',
+//         'path' => 'media/test',
+//         'file_name' => $fileName,
+//     ]);
+
+//     $media->delete();
+
+//     app(MediaService::class)->forceDelete($media);
+
+//     expect(
+//         Media::withTrashed()
+//             ->whereKey($media->id)
+//             ->exists(),
+//     )->toBeFalse();
+
+//     Storage::disk('public')->assertMissing(
+//         $filePath,
+//     );
+// });
 
 test('it updates media metadata', function () {
     $media = Media::factory()->create([
@@ -556,7 +664,7 @@ test('it deletes all processed image files when media database creation fails', 
 
     $service = app(MediaService::class);
 
-    expect(fn() => $service->upload(
+    expect(fn () => $service->upload(
         new MediaUploadData(
             file: $file,
         ),
@@ -585,7 +693,7 @@ test('it rethrows the original exception after cleaning up processed image files
         );
     });
 
-    expect(fn() => app(MediaService::class)->upload(
+    expect(fn () => app(MediaService::class)->upload(
         new MediaUploadData(
             file: $file,
         ),
@@ -596,4 +704,143 @@ test('it rethrows the original exception after cleaning up processed image files
 
     expect(Storage::disk('public')->allFiles('media'))
         ->toBe([]);
+});
+
+test('it preserves media database record when original file deletion fails', function () {
+    $fileName = '550e8400-e29b-41d4-a716-446655440004.jpg';
+    $filePath = 'media/2026/09/'.$fileName;
+
+    Storage::disk('public')->put(
+        $filePath,
+        'fake image content',
+    );
+
+    $media = Media::factory()->create([
+        'disk' => 'public',
+        'path' => 'media/2026/09',
+        'file_name' => $fileName,
+    ]);
+
+    $media->delete();
+
+    $diskMock = Mockery::mock();
+
+    $diskMock->shouldReceive('delete')
+        ->once()
+        ->with($filePath)
+        ->andReturn(false);
+
+    Storage::shouldReceive('disk')
+        ->with('public')
+        ->andReturn($diskMock);
+
+    expect(fn () => app(MediaService::class)->forceDelete($media))
+        ->toThrow(RuntimeException::class);
+
+    expect(
+        Media::withTrashed()
+            ->whereKey($media->id)
+            ->exists(),
+    )->toBeTrue();
+});
+
+test('it preserves media database record when variant deletion fails', function () {
+    $fileName = '550e8400-e29b-41d4-a716-446655440005.jpg';
+
+    $originalPath = 'media/2026/09/'.$fileName;
+    $webpPath = 'media/2026/09/550e8400-e29b-41d4-a716-446655440005.webp';
+
+    Storage::disk('public')->put($originalPath, 'original');
+    Storage::disk('public')->put($webpPath, 'webp');
+
+    // Keep a reference to the fake disk before mocking Storage.
+    $fakeDisk = Storage::disk('public');
+
+    $media = Media::factory()->create([
+        'disk' => 'public',
+        'path' => 'media/2026/09',
+        'file_name' => $fileName,
+        'metadata' => [
+            'variants' => [
+                'webp' => $webpPath,
+            ],
+        ],
+    ]);
+
+    $media->delete();
+
+    $diskMock = Mockery::mock();
+
+    // Variant deletion fails.
+    $diskMock->shouldReceive('delete')
+        ->once()
+        ->with($webpPath)
+        ->andReturnFalse();
+
+    // Original file must not be deleted.
+    $diskMock->shouldReceive('delete')
+        ->never()
+        ->with($originalPath);
+
+    Storage::shouldReceive('disk')
+        ->with('public')
+        ->andReturn($diskMock);
+
+    expect(fn () => app(MediaService::class)->forceDelete($media))
+        ->toThrow(RuntimeException::class);
+
+    // Database record must remain.
+    expect(
+        Media::withTrashed()->whereKey($media->id)->exists(),
+    )->toBeTrue();
+
+    // Original file must remain physically available.
+    expect($fakeDisk->exists($originalPath))->toBeTrue();
+});
+
+test('it logs a warning when non-image cleanup fails after database creation failure', function () {
+    $file = UploadedFile::fake()->create(
+        'document.pdf',
+        100,
+        'application/pdf',
+    );
+
+    $fakeDisk = Storage::disk('public');
+    $diskMock = Mockery::mock($fakeDisk)->makePartial();
+
+    $diskMock->shouldReceive('delete')
+        ->once()
+        ->withArgs(
+            fn (string $path): bool => preg_match(
+                '#^media/\d{4}/\d{2}/[0-9a-f-]{36}\.pdf$#',
+                $path,
+            ) === 1,
+        )
+        ->andReturnFalse();
+
+    Storage::shouldReceive('disk')
+        ->with('public')
+        ->andReturn($diskMock);
+
+    Media::creating(function (): void {
+        throw new RuntimeException(
+            'Original PDF persistence error.',
+        );
+    });
+
+    Log::shouldReceive('warning')
+        ->once()
+        ->withArgs(
+            fn (string $message, array $context): bool => $message === 'Failed to clean up non-image media after upload failure.'
+                && isset($context['path']),
+        );
+
+    expect(fn () => app(MediaService::class)->upload(
+        new MediaUploadData(file: $file),
+    ))->toThrow(
+        RuntimeException::class,
+        'Original PDF persistence error.',
+    );
+
+    expect(Media::query()->count())->toBe(0);
 });

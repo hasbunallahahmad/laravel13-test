@@ -17,9 +17,6 @@ final class StoreMenuRequest extends FormRequest
         return true;
     }
 
-    /**
-     * @return array<string, array<int, mixed>>
-     */
     public function rules(): array
     {
         return [
@@ -37,12 +34,14 @@ final class StoreMenuRequest extends FormRequest
                 'max:255',
             ],
 
+            'location' => [
+                'required',
+                Rule::in(['header', 'footer']),
+            ],
+
             'type' => [
                 'required',
-                Rule::in([
-                    'route',
-                    'url',
-                ]),
+                Rule::in(['route', 'url']),
             ],
 
             'url' => [
@@ -61,7 +60,7 @@ final class StoreMenuRequest extends FormRequest
                             || ! app(MenuUrlValidator::class)->isValid($value)
                         )
                     ) {
-                        $fail('The menu URL is invalid or not allowed for public navigation.');
+                        $fail('URL menu tidak valid atau tidak diizinkan.');
                     }
                 },
                 'required_if:type,url',
@@ -83,17 +82,14 @@ final class StoreMenuRequest extends FormRequest
                         $value !== null
                         && ! Route::has((string) $value)
                     ) {
-                        $fail('The selected route name does not exist.');
+                        $fail('Route yang dipilih tidak tersedia.');
                     }
                 },
             ],
 
             'target' => [
                 'nullable',
-                Rule::in([
-                    '_self',
-                    '_blank',
-                ]),
+                Rule::in(['_self', '_blank']),
             ],
 
             'icon' => [
@@ -117,7 +113,8 @@ final class StoreMenuRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('menus', 'id')
-                    ->whereNull('deleted_at'),
+                    ->whereNull('deleted_at')
+                    ->where('location', $this->input('location')),
             ],
         ];
     }
@@ -139,6 +136,7 @@ final class StoreMenuRequest extends FormRequest
             parentId: isset($validated['parent_id'])
                 ? (int) $validated['parent_id']
                 : null,
+            location: $validated['location'],
         );
     }
 }

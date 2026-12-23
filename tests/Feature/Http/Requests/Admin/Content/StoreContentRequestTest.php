@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Http\Requests\Admin\Content\StoreContentRequest;
+use App\Models\Content;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Spatie\Permission\Models\Permission;
@@ -13,7 +14,7 @@ beforeEach(function () {
     Permission::findOrCreate('content.create', 'web');
 });
 
-function storeContentRequest(array $data, ?User $user = null): \Illuminate\Contracts\Validation\Validator
+function storeContentRequest(array $data, ?User $user = null): Illuminate\Contracts\Validation\Validator
 {
     $request = StoreContentRequest::create(
         '/admin/content',
@@ -22,7 +23,7 @@ function storeContentRequest(array $data, ?User $user = null): \Illuminate\Contr
     );
 
     $request->setUserResolver(
-        fn() => $user,
+        fn () => $user,
     );
 
     return Validator::make(
@@ -71,7 +72,7 @@ test('user without content create permission is not authorized', function () {
     );
 
     $request->setUserResolver(
-        fn() => $user,
+        fn () => $user,
     );
 
     expect($request->authorize())->toBeFalse();
@@ -132,7 +133,7 @@ test('content slug must use lowercase kebab case', function () {
 test('content slug must be unique', function () {
     $user = User::factory()->create();
 
-    \App\Models\Content::factory()->create([
+    Content::factory()->create([
         'slug' => 'berita-terbaru',
     ]);
 

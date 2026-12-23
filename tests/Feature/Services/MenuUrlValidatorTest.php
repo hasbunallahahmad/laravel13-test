@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Services\Menu\MenuUrlValidator;
 
 it('accepts safe local paths and absolute HTTP URLs for menu destinations', function (): void {
-    $validator = new MenuUrlValidator();
+    $validator = new MenuUrlValidator;
 
     foreach ([
         '/profil',
@@ -19,7 +19,7 @@ it('accepts safe local paths and absolute HTTP URLs for menu destinations', func
 });
 
 it('rejects unsafe schemes, credentials, protocol-relative URLs and protected paths', function (): void {
-    $validator = new MenuUrlValidator();
+    $validator = new MenuUrlValidator;
 
     foreach ([
         'javascript:alert(1)',

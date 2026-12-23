@@ -6,8 +6,8 @@ use App\Enums\ContentStatus;
 use App\Enums\ContentType;
 use App\Models\Content;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
 
 test('content uses soft deletes', function () {
@@ -28,6 +28,74 @@ test('content automatically generates uuid', function () {
         ->and($content->uuid)->toMatch(
             '/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i'
         );
+});
+
+test('content automatically generates slug from title', function () {
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas Arsip dan Perpustakaan',
+        'slug' => null,
+    ]);
+
+    expect($content->slug)
+        ->toBe('profil-dinas-arsip-dan-perpustakaan');
+});
+
+test('content normalizes manually provided slug', function () {
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => 'Tentang Kami',
+    ]);
+
+    expect($content->slug)
+        ->toBe('tentang-kami');
+});
+
+test('content generates a unique slug when title is duplicated', function () {
+    Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    expect($content->slug)
+        ->toBe('profil-dinas-2');
+});
+
+test('content generates a unique slug when a matching content is soft deleted', function () {
+    $deletedContent = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    $deletedContent->delete();
+
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    expect($content->slug)
+        ->toBe('profil-dinas-2');
+});
+
+test('content preserves slug when title is updated', function () {
+    $content = Content::factory()->create([
+        'title' => 'Profil Dinas',
+        'slug' => null,
+    ]);
+
+    $originalSlug = $content->slug;
+
+    $content->update([
+        'title' => 'Profil Dinas Arsip dan Perpustakaan',
+    ]);
+
+    expect($content->fresh()->slug)
+        ->toBe($originalSlug);
 });
 
 test('content uuid is unique', function () {
@@ -119,7 +187,7 @@ test('content uuid cannot be changed after creation', function () {
 
     $content->uuid = fake()->uuid();
 
-    expect(fn() => $content->save())
+    expect(fn () => $content->save())
         ->toThrow(LogicException::class);
 
     expect($content->fresh()->uuid)
@@ -148,7 +216,7 @@ test('content of type scope filters by content type', function () {
 });
 
 test('content fillable fields do not include internal identifiers', function () {
-    $content = new Content();
+    $content = new Content;
 
     expect($content->getFillable())
         ->not->toContain('id')

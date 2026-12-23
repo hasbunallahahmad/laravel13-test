@@ -22,7 +22,7 @@ final class PageBuilderService
     /**
      * Create a new block for a Page.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function createBlock(
         Content $content,
@@ -54,7 +54,7 @@ final class PageBuilderService
     /**
      * Update an existing block belonging to the Page.
      *
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     public function updateBlock(
         Content $content,
@@ -130,7 +130,7 @@ final class PageBuilderService
     /**
      * Reorder blocks belonging to the Page.
      *
-     * @param array<int, string> $blockUuids
+     * @param  array<int, string>  $blockUuids
      */
     public function reorderBlocks(
         Content $content,
@@ -159,7 +159,7 @@ final class PageBuilderService
     }
 
     /**
-     * @param array<string, mixed> $data
+     * @param  array<string, mixed>  $data
      */
     private function resolveAndValidate(
         ContentBlockType $type,

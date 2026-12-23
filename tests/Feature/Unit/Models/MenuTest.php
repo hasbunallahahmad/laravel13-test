@@ -3,13 +3,14 @@
 declare(strict_types=1);
 
 use App\Models\Menu;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 test('menu model exists', function () {
     expect(class_exists(Menu::class))->toBeTrue();
 });
 
 test('menu uses uuid for route model binding', function () {
-    $menu = new Menu();
+    $menu = new Menu;
 
     expect($menu->getRouteKeyName())
         ->toBe('uuid');
@@ -19,7 +20,7 @@ test('menu supports soft deletes', function () {
     $traits = class_uses_recursive(Menu::class);
 
     expect($traits)
-        ->toContain(\Illuminate\Database\Eloquent\SoftDeletes::class);
+        ->toContain(SoftDeletes::class);
 });
 
 test('menu automatically receives a uuid', function () {

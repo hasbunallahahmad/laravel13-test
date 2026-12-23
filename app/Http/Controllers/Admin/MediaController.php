@@ -35,7 +35,6 @@ final class MediaController extends Controller
         ]);
     }
 
-
     public function trash(): View
     {
         $media = Media::onlyTrashed()
@@ -74,12 +73,14 @@ final class MediaController extends Controller
             'media' => $media,
         ]);
     }
+
     public function edit(Media $media): View
     {
         return view('admin.media.edit', [
             'media' => $media,
         ]);
     }
+
     /**
      * Update media metadata.
      */
@@ -142,13 +143,13 @@ final class MediaController extends Controller
 
         abort_unless(
             Storage::disk($media->disk)->exists(
-                $media->path . '/' . $media->file_name,
+                $media->path.'/'.$media->file_name,
             ),
             404,
         );
 
         return Storage::disk($media->disk)->response(
-            $media->path . '/' . $media->file_name,
+            $media->path.'/'.$media->file_name,
             $media->original_name,
             [
                 'Content-Type' => 'application/pdf',

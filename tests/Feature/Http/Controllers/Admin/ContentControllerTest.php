@@ -353,8 +353,8 @@ test('content creation accepts every public content type', function (ContentType
             route('admin.contents.store'),
             [
                 'type' => $type->value,
-                'title' => 'Test ' . $type->value,
-                'slug' => 'test-' . $type->value,
+                'title' => 'Test '.$type->value,
+                'slug' => 'test-'.$type->value,
                 'excerpt' => 'Test excerpt',
                 'body' => '<p>Test body</p>',
                 'status' => 'draft',
@@ -418,7 +418,6 @@ test('published content with a reached published_at can be created', function ()
         ->and($content->published_at->isPast())
         ->toBeTrue();
 });
-
 
 test('content update sanitizes dangerous html before saving', function () {
     $user = User::factory()->create();

@@ -2,8 +2,8 @@
 
 namespace App\Services\Settings;
 
-use App\Models\Setting;
 use App\Data\Settings\SettingData;
+use App\Models\Setting;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
